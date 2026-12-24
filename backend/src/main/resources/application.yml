@@ -1,0 +1,47 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  error:
+    include-message: never
+spring:
+  application:
+    name: qrshare-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/qrshare}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:qrshare_dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+app:
+  base-url: ${APP_BASE_URL:http://localhost:5173}
+  upload-dir: ${UPLOAD_DIR:./uploads}
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173}
+  token-ttl-hours: ${TOKEN_TTL_HOURS:168}
+  storage-quota-bytes: 8589934592
+  max-image-bytes: 5242880
+  # 存储切换：local（默认，本地 uploads）或 supabase（云端对象存储）
+  storage-provider: ${STORAGE_PROVIDER:local}
+  supabase-url: ${SUPABASE_URL:}
+  supabase-service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:}
+  supabase-storage-bucket: ${SUPABASE_STORAGE_BUCKET:qr-images}
+logging:
+  level:
+    org.hibernate.SQL: warn
