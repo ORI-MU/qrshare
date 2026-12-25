@@ -150,14 +150,18 @@ npm run dev
 | `DB_PASSWORD` | `qrshare_dev` | 数据库密码（生产必须覆盖） |
 | `APP_BASE_URL` | `http://localhost:5173` | 生成分享链接与二维码内容的前端公网地址 |
 | `CORS_ORIGINS` | `http://localhost:5173` | 允许的跨域来源，多个用逗号分隔 |
-| `UPLOAD_DIR` | `./uploads` | 图片存储目录；容器内为 `/app/uploads` |
+| `UPLOAD_DIR` | `./uploads` | 本地模式图片存储目录；容器内为 `/app/uploads` |
 | `TOKEN_TTL_HOURS` | `168` | 登录会话有效期（小时） |
+| `STORAGE_PROVIDER` | `local` | 图片存储模式：`local` 使用本地目录；`supabase` 使用 Supabase Storage 公开桶 |
+| `SUPABASE_URL` | 空 | Supabase 项目 URL，如 `https://<project-ref>.supabase.co`（云端对象存储时必填） |
+| `SUPABASE_SERVICE_ROLE_KEY` | 空 | Supabase 服务端密钥，**只放在云平台环境变量，不提交仓库** |
+| `SUPABASE_STORAGE_BUCKET` | `qr-images` | Supabase Storage 公开桶名（需在控制台创建为 public，限制图片 MIME 与 5MB） |
 
 ### 6.5 前端环境变量
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `VITE_API_BASE` | `/api` | API 根路径；同源部署保持 `/api`。前后端分域部署时设为后端完整地址加 `/api`，如 `https://qrshare-api.onrender.com/api` |
+| `VITE_API_BASE` | `/api` | API 根路径；同源部署或 Vercel 反向代理时保持 `/api`。前后端分域直连时设为后端完整地址加 `/api`，如 `https://<你的后端域名>/api` |
 
 > 说明：`VITE_API_BASE` 在构建时注入。修改后需要重新 `npm run build` 或重建前端镜像。
 
@@ -196,6 +200,8 @@ npm run dev
 | `ui_smoke.mjs` | 17 / 17 通过，控制台 0 error | 真实浏览器登录、主题切换、新建/编辑/删除二维码弹窗流程 |
 | `cdp_shots.mjs` / `cdp_shots_light.mjs` | 桌面 16 张截图，0 error | 夜间与日间两套主题逐页验收 |
 | `mobile_shots.mjs` | 手机视口 8 张截图 | 390×844 响应式 |
+| `e2e_public.py` | 15 / 15 通过 | 公网入口 Vercel `/api` → Railway 后端 → Supabase PostgreSQL + Storage 的登录、群组、二维码、扫码计数、PNG、图片上传与清理全链路 |
+| `public_ui_check.mjs` | 7 / 7 通过，控制台 0 error | 公网真实浏览器登录、工作台、二维码库 12 张卡片、夜间/日间主题切换、公开邀请分享页 |
 
 ## 9. Docker 一键运行（本地）
 
@@ -214,7 +220,13 @@ docker compose down -v       # 连同数据库与上传卷一起删除
 
 ## 10. 云端部署
 
-云端数据库使用 Supabase 的 PostgreSQL；登录注册仍由 Spring Boot 自行实现，不依赖 Supabase Auth。前后端既可以部署在有公网 IP 的云主机上（推荐，图片可持久化），也可以拆分为「Vercel 前端 + Render 后端 + Supabase 数据库」。
+云端数据库使用 Supabase 的 PostgreSQL；登录注册仍由 Spring Boot 自行实现，不依赖 Supabase Auth。前后端既可以部署在有公网 IP 的云主机上，也可以拆分为「Vercel 前端 + Railway 后端 + Supabase 数据库/对象存储」。本项目已按后者完成公网部署与端到端验收：
+
+- 前端：<https://qrshare-ori-mu.vercel.app>
+- 后端：<https://qrshare-production.up.railway.app>（健康检查 `/actuator/health`）
+- 云数据库与对象存储：Supabase 项目 `qrshare`（PostgreSQL 17 + Storage 公开桶 `qr-images`）
+
+> 说明：Railway 当前为免费 Trial（初始 $5 额度 / 30 天），适合课程演示与验收；长期运行可在平台续期或迁移到下方「方案 A」的云主机 + Docker Compose。Render 免费 Web Service 现在要求绑定银行卡（Stripe 验证），本项目未采用。
 
 ### 10.1 Supabase 准备
 
@@ -248,33 +260,46 @@ docker compose --env-file .env.supabase -f docker-compose.supabase.yml logs -f b
 - 上传图片保存在 Docker 命名卷 `qrshare_uploads` 中，容器重建不丢。
 - 登录云主机后可用 `curl https://你的域名/actuator/health`（若 Nginx 透传）检查后端。
 
-### 10.3 方案 B：Vercel 前端 + Render 后端 + Supabase
+### 10.3 方案 B：Vercel 前端 + Railway 后端 + Supabase（本项目实际采用）
 
-适合不想管理服务器的场景。注意：Render 默认文件系统是临时的，重新部署后 `/app/uploads` 中的上传图片会丢失；如需长期保存请挂载 Persistent Disk（付费）或后续改为 Supabase Storage。
+**后端（Railway Service，Docker）**
 
-**后端（Render Web Service，Docker）**
+- 工作流：GitHub 仓库 `ORI-MU/qrshare` → Railway 项目 `adventurous-encouragement` → 服务 `qrshare`。用 GitHub 登录 Railway 后新建项目并选择仓库，自动创建服务并触发首次构建。
+- Settings → Source → Root Directory：`backend`。Railway 从该目录的 `Dockerfile` 多阶段构建 Spring Boot fat jar；若不指定 root，monorepo 根部没有 Dockerfile，会报 Railpack failed to prepare the build。
+- Settings → Networking → Public networking → Generate Domain，Target port 填 `8080`（应用监听 `${PORT:8080}`）。
+- Variables（可切换到 Raw Editor 一次粘贴）：
 
-- Root Directory：`backend`；Builder：Dockerfile；Health Check Path：`/actuator/health`
-- 环境变量：
-
-| 变量 | 值 |
+| 变量 | 值 / 说明 |
 | --- | --- |
-| `DB_URL` | `jdbc:postgresql://aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require` |
+| `DB_URL` | `jdbc:postgresql://aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres?sslmode=require`（项目实际 region 为 `ap-northeast-2`） |
 | `DB_USERNAME` | `postgres.<project-ref>` |
-| `DB_PASSWORD` | Supabase 数据库密码 |
-| `APP_BASE_URL` | 前端公网地址，例如 `https://qrshare.vercel.app` |
-| `CORS_ORIGINS` | 前端公网地址，例如 `https://qrshare.vercel.app` |
-| `UPLOAD_DIR` | `/app/uploads`（若挂载持久磁盘，路径与之对应） |
+| `DB_PASSWORD` | Supabase 数据库密码（不写入仓库） |
+| `APP_BASE_URL` | `https://qrshare-ori-mu.vercel.app`（前端公网地址，用于生成分享链接与二维码内容） |
+| `CORS_ORIGINS` | `https://qrshare-ori-mu.vercel.app` |
+| `STORAGE_PROVIDER` | `supabase`（图片转存 Supabase Storage；不设则默认 `local`） |
+| `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+| `SUPABASE_STORAGE_BUCKET` | `qr-images` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase 服务端密钥，只放 Railway Variables，**不提交仓库** |
 
-- Render 会自动注入 `PORT`，后端已通过 `${PORT:8080}` 适配。
-- 免费实例会休眠，首次访问需要等待冷启动；演示时建议先唤醒。
+- 真实环境变量保存在本地被忽略的 `deploy/.env.supabase` 与 Railway Variables 中；仓库只保留 `deploy/.env.supabase.example` 模板。
+- 上传图片经后端上传到 Supabase Storage 公开桶，容器重启、重新部署不丢图；本地模式仍写 `backend/uploads`。
+- Railway 新账号可试用免费 Trial（初始 $5 额度 / 30 天，无卡）；到期后可在平台续期，或按 10.2 迁移到自有云主机。
 
 **前端（Vercel，Vite）**
 
-- Root Directory：`frontend`；Framework Preset：Vite；Build Command：`npm run build`；Output Directory：`dist`
-- 环境变量：`VITE_API_BASE = https://<你的-render-服务>.onrender.com/api`
-- 构建时会内联 API 根地址；`/api/public/qr/...` 与相对 `/uploads/...` 图片地址都会指向后端域名。
-- Vercel 的 SPA 路由回退需要配置重写：所有未知路径重写到 `/index.html`（Vercel 对 Vite 预设通常会自动处理；若直接访问 `/s/xxx` 404，请在项目设置中确认 rewrites）。
+- 导入同一 GitHub 仓库；Root Directory：`frontend`；Framework Preset：Vite；Build Command：`npm run build`；Output Directory：`dist`；保持 `VITE_API_BASE=/api`（同源代理，不需要把后端域名写进构建产物）。
+- `frontend/vercel.json` 统一处理反向代理与 SPA 回退：
+  - `/api/:path*` → `https://qrshare-production.up.railway.app/api/:path*`（后端域名变化时修改此条）
+  - `/uploads/:path*` → `https://qrshare-production.up.railway.app/uploads/:path*`
+  - `/(.*)` → `/index.html`：保证直接访问 `/login`、`/qrcodes`、`/s/<token>` 等前端路由不 404。
+- Vercel 新项目默认开启 Deployment Protection（Vercel Authentication），需在 Settings → Deployment Protection 关闭 Require Log In，公网才能免登录访问前端。
+- 修改 `vercel.json` 后提交并 push 到 `main`，Vercel 自动重新部署；云库与 Storage 数据不受影响。
+
+**本地 / 云端双模式兼容**
+
+- 本地不加载云端环境变量：`DB_URL` 回落本机 PostgreSQL，`STORAGE_PROVIDER` 默认 `local`，图片存 `backend/uploads`，分享链接为 `http://localhost:5173/s/...`。
+- 云端由 Vercel 托管 Vue 静态资源并通过同源 rewrite 代理 `/api`；Railway 运行同一 Spring Boot 代码并连 Supabase PostgreSQL + Storage；`FileStorageService` 按 `STORAGE_PROVIDER` 切换本地目录或 Supabase 对象存储，业务代码一致。
+- 切换部署环境只需改环境变量和 `vercel.json` 目标后端地址，无需改业务源码。
 
 ### 10.4 部署后自检
 
@@ -290,7 +315,7 @@ docker compose --env-file .env.supabase -f docker-compose.supabase.yml logs -f b
 - 后端无状态鉴权 + 群组成员关系校验；非群成员无法读写群内二维码；仅创建者/群主可编辑或停用，仅创建者/群主可删除（邀请二维码受保护不可删）。
 - 文件上传校验 MIME 与文件魔数（PNG/JPEG/GIF/WebP），随机文件名，大小上限 5MB；静态资源映射到上传目录。
 - 生产部署必须修改数据库密码、使用 HTTPS、把真实环境变量放在 `.env.supabase` 等未入库文件中；`.gitignore` 已排除 `.env*`（模板除外）。
-- 当前版本不包含找回密码/邮箱验证、管理员后台、扫码访客来源分析等扩展功能；图片存储为单机卷，扩缩容多实例时需改用对象存储。
+- 当前版本不包含找回密码/邮箱验证、管理员后台、扫码访客来源分析等扩展功能；本地模式图片存储为单机卷，云端模式已改为 Supabase Storage 对象存储，可支持多实例与重新部署。
 - 二维码分享页无需登录即可查看，这是产品设计的一部分；敏感内容请使用「停用」或「过期」控制。
 
 ## 12. 设计文档与课程资料

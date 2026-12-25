@@ -114,7 +114,7 @@ erDiagram
 
 - **本地开发**：Vite dev server :5173 代理 `/api`、`/uploads` 到 Spring Boot :8080；PostgreSQL 17 本机服务。
 - **本地容器**：Compose 启动 db、backend、frontend；Nginx 暴露 8088，同源反向代理。
-- **云端**：Supabase 提供托管 PostgreSQL（Session Pooler + SSL）；后端与 Nginx 前端可在云主机 Compose 部署，或拆为 Render（后端 Docker）+ Vercel（前端静态）。环境变量化配置保证镜像不变、配置随环境注入。
+- **云端（已上线）**：前端部署到 Vercel Hobby（`https://qrshare-ori-mu.vercel.app`，Vue 3 静态构建产物），`frontend/vercel.json` 将 `/api/*`、`/uploads/*` 同源代理到 Railway，并将其余路径回退到 `/index.html`；后端部署到 Railway（`https://qrshare-production.up.railway.app`，项目 `adventurous-encouragement` 的服务 `qrshare`，从 GitHub `ORI-MU/qrshare/backend` 的 Dockerfile 构建，监听 8080）；数据层使用 Supabase PostgreSQL 17（Session Pooler + SSL）与公开 Storage 桶 `qr-images`。后端通过 `STORAGE_PROVIDER=supabase` 将上传图片写入对象存储，通过环境变量注入连接信息、公网基址、CORS 与密钥，源码保持一致。
 
 ## 6. 非功能性设计
 
