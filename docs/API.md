@@ -77,13 +77,31 @@
 | POST | `/public/share/{token}/scan` | 记录一次扫码，悲观锁递增计数并写入 scan_records；返回最新计数 |
 | GET | `/public/qr/{token}/image?size=720` | 返回 `image/png` 二维码；校验可用性；Cache-Control 10 分钟 |
 
-## 6. 运维
+## 6. 管理后台（仅 ADMIN）
+
+- 统一前缀 `/api/admin`，需要 `Authorization: Bearer <token>` 且当前用户 `role=ADMIN`；未登录返回 401，普通用户返回 403。
+- 默认管理员由服务启动时的 `AdminInitializer` 确保存在：用户名 `ori`、初始密码 `114514`（可用 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 覆盖，生产请改为强密码）。
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/overview` | 全局计数：users、admins、groups、qrCodes、scans、sessions、activeSessions、storageUsedBytes、storageQuotaBytes、storageProvider、baseUrl、typeCounts、statusCounts |
+| GET / POST | `/users` | 用户列表（含拥有群组数/加入群组数/创建二维码数/会话数）；新建用户（username、password、displayName、email、role=USER/ADMIN） |
+| PUT / DELETE | `/users/{id}` | 编辑昵称/邮箱/角色/重置密码；删除用户。禁止删除自己、取消自己管理员或降级最后一个管理员；改角色或密码会撤销该用户全部会话；删除用户会先级联删除其拥有群组、其创建二维码与相关图片，再删用户与会话 |
+| GET / POST | `/groups` | 跨群组列表；新建群组（name、description、ownerId；自动生成邀请码与 INVITE 二维码，指定群主自动成为 OWNER） |
+| GET / PUT / DELETE | `/groups/{id}` | 群组详情（含成员）；编辑名称/描述/更换群主（新群主自动成为 OWNER，旧群主降为 MEMBER）；删除群组（级联成员/二维码/扫码记录并清理上传图片） |
+| GET / POST | `/qrcodes` | 跨群组二维码列表（QrResponse 结构）；新建 LINK/TEXT/IMAGE 二维码（INVITE 不能手工新建，返回 400） |
+| GET / PUT / DELETE | `/qrcodes/{id}` | 二维码详情；编辑标题/描述/内容/状态/有效期；删除二维码并清理对应图片。INVITE 仅可修改标题/描述，修改内容/状态或删除均返回 400 |
+| GET | `/scans` | 跨群组扫码记录（qrCodeId、qrTitle、qrType、groupId、groupName、scannedAt、ipAddress、userAgent） |
+| GET | `/sessions` | 全部登录会话（userId、username、displayName、createdAt、expiresAt、active） |
+| DELETE | `/sessions/{id}` | 强制下线指定会话（删除会话记录，之后该 token 再调用返回 401） |
+
+## 7. 运维
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/actuator/health` | 健康检查，返回 `{"status":"UP"}` |
 
-## 7. 状态码约定
+## 8. 状态码约定
 
 | 状态码 | 含义 |
 | --- | --- |
