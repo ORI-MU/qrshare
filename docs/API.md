@@ -33,6 +33,7 @@
 | GET | `/groups/{id}` | 群组详情（含成员列表） |
 | PUT | `/groups/{id}` | 修改群名/描述（仅群主） |
 | DELETE | `/groups/{id}/members/{userId}` | 移除成员（仅群主，不能移除群主） |
+| DELETE | `/groups/{id}` | 删除群组（仅群主）；级联删除成员关系、群内二维码及扫码记录，并删除该群图片二维码上传的图片文件/对象；成功返回 `{message:"群组已删除"}`，群不存在或非成员返回 404，非群主返回 403 |
 | POST | `/groups/join` | `{inviteCode}` 或完整邀请链接 / 纯分享 token；已是成员时幂等返回 |
 
 创建群组请求体：`{name, description?}`（name 非空且长度受限）。

@@ -39,12 +39,12 @@ flowchart TB
 | 层 | 模块 | 职责 |
 | --- | --- | --- |
 | Controller | `AuthController` | 注册、登录、注销、当前用户与资料更新 |
-|  | `GroupController` | 群组列表/创建/详情/更新、成员移除、加入 |
+|  | `GroupController` | 群组列表/创建/详情/更新、成员移除、群组删除、加入 |
 |  | `QrCodeController` | 二维码列表/详情/新建/编辑/删除、统计 |
 |  | `FileController` | 图片上传 |
 |  | `PublicController` | 公开分享内容、扫码计数、二维码 PNG |
 | Service | `AuthService` | 账号唯一性校验、BCrypt 校验、资料更新 |
-|  | `GroupService` | 创建群组同时写 OWNER 成员并自动生成 INVITE 二维码；处理邀请码/链接入群 |
+|  | `GroupService` | 创建群组同时写 OWNER 成员并自动生成 INVITE 二维码；处理邀请码/链接入群；群主删除群组时收集图片 URL、原生 SQL 删除群组（外键级联清理）并调用 FileStorageService 清理图片对象 |
 |  | `QrCodeService` | 类型校验、排序分页过滤、权限判断、扫码并发计数、统计聚合 |
 |  | `FileStorageService` | MIME + 魔数校验、UUID 命名、用量统计与旧图清理 |
 |  | `QrImageService` | ZXing 生成高容错二维码 PNG |
@@ -73,6 +73,8 @@ sequenceDiagram
 ### 3.2 创建群组与自动邀请二维码
 
 `GroupService.create` 在一个事务内完成：写入 `share_groups`（生成 8 位去混淆邀请码）→ 写入 `group_members`（OWNER）→ 调用 `createInviteQr` 写入 `qr_codes`（type=INVITE，content=邀请码）。邀请码二维码受保护：不能编辑内容、停用或删除；群解散时随外键级联清理。
+
+群组删除 `DELETE /api/groups/{id}` 由 `GroupService.delete` 处理：先校验当前用户为群主，收集群内 IMAGE 二维码的图片 URL 并去重；随后用原生 SQL 删除 `share_groups` 行，由数据库外键 `ON DELETE CASCADE` 清理 `group_members`、`qr_codes` 与 `scan_records`；最后按存储模式删除对应图片文件（local 删除 uploads 文件，supabase 删除公开桶对象）。若图片清理失败只记录告警，不回滚已经完成的数据库删除。
 
 ### 3.3 扫码与计数
 

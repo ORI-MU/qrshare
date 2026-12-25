@@ -19,7 +19,7 @@
 ## 2. 功能清单
 
 - **认证**：注册、登录、会话令牌（数据库 SHA-256 存储）、退出登录、修改昵称/邮箱。
-- **群组**：创建、切换当前群组、编辑群组信息、查看成员、邀请码复制、移除成员（群主）。
+- **群组**：创建、切换当前群组、编辑群组信息、查看成员、邀请码复制、移除成员（群主）；群主可删除群组，系统会级联清理群成员、二维码、扫码记录，并删除该群组上传的图片文件（本地 uploads 或 Supabase Storage），操作前有二次确认。
 - **入群**：通过邀请码、`/join?code=...` 邀请链接或扫描邀请二维码加入；已是成员时直接进入。
 - **二维码库**：列表、分页、按类型筛选、关键词搜索、按更新时间/扫码次数/创建时间排序、新建、编辑、停用/启用、设置过期时间、删除（邀请码不可删除/停用）。
 - **二维码生成**：ZXing 生成高容错率 PNG；编码内容为系统分享页地址 `/s/{token}`，下载图片后可印刷或转发。
@@ -96,6 +96,10 @@ F:/桌面/群码分享系统/
 │  ├─ docker-compose.supabase.yml  云部署（Supabase + 后端 + 前端）
 │  ├─ .env.supabase.example    云部署环境变量模板
 │  └─ README.md                部署速查
+├─ ops-monitor/                本机运维监控台（Node 原生 HTTP，127.0.0.1:9600）
+│  ├─ server.mjs               8 项本地/云端只读探测与聚合接口
+│  ├─ public/index.html        双主题实时监控面板
+│  └─ README.md                启动、指标、接口与安全说明
 ├─ docs/                       架构说明、API 说明、课程交付文档
 ├─ design/                     高保真设计稿与验收截图
 └─ README.md
@@ -178,6 +182,7 @@ npm run dev
 | 群组 | `GET /api/groups` / `POST /api/groups` | 我的群组 / 创建群组 |
 |  | `GET /api/groups/{id}` / `PUT /api/groups/{id}` | 群组详情 / 修改（群主） |
 |  | `DELETE /api/groups/{id}/members/{userId}` | 移除成员（群主） |
+|  | `DELETE /api/groups/{id}` | 删除群组（仅群主；级联清理成员、二维码、扫码记录与已上传图片对象） |
 |  | `POST /api/groups/join` | 通过邀请码或分享 token 加入 |
 | 二维码 | `GET /api/qrcodes` | 列表（groupId/type/keyword/sort/page/size） |
 |  | `POST /api/qrcodes` / `PUT /api/qrcodes/{id}` / `DELETE /api/qrcodes/{id}` | 新建 / 编辑 / 删除 |
@@ -202,6 +207,10 @@ npm run dev
 | `mobile_shots.mjs` | 手机视口 8 张截图 | 390×844 响应式 |
 | `e2e_public.py` | 15 / 15 通过 | 公网入口 Vercel `/api` → Railway 后端 → Supabase PostgreSQL + Storage 的登录、群组、二维码、扫码计数、PNG、图片上传与清理全链路 |
 | `public_ui_check.mjs` | 7 / 7 通过，控制台 0 error | 公网真实浏览器登录、工作台、二维码库 12 张卡片、夜间/日间主题切换、公开邀请分享页 |
+| `crud_audit.py` | 113 / 113 通过，0 失败 | 隔离审计库全量 CRUD、权限、输入校验、级联删除、公开分享与本地文件清理回归；结束后测试用户与文件残留为 0 |
+| `group_delete_ui_check.mjs` | 8 / 8 通过，0 error | 本地与公网真实浏览器：群主卡片删除按钮、二次确认弹窗（取消/确认）、卡片消失、接口 404、运行无异常 |
+| `public_group_delete_e2e.mjs` | 19 / 19 通过 | 公网全链路删除：TEXT/LINK/IMAGE/邀请二维码与扫码记录、公开分享失效、Supabase PostgreSQL 级联计数归零、Storage 中对应图片对象删除、群主账号保留 |
+| `monitor_ui_check.mjs` | 10 / 10 通过，控制台 0 error | 运维监控台真实浏览器：8 项服务全部正常、本地 3/3 与云端 5/5、12 项资源指标、sparkline、手刷、明暗主题、移动端无横向溢出、页面不含密钥/密码 |
 
 ## 9. Docker 一键运行（本地）
 
@@ -315,7 +324,7 @@ docker compose --env-file .env.supabase -f docker-compose.supabase.yml logs -f b
 - 后端无状态鉴权 + 群组成员关系校验；非群成员无法读写群内二维码；仅创建者/群主可编辑或停用，仅创建者/群主可删除（邀请二维码受保护不可删）。
 - 文件上传校验 MIME 与文件魔数（PNG/JPEG/GIF/WebP），随机文件名，大小上限 5MB；静态资源映射到上传目录。
 - 生产部署必须修改数据库密码、使用 HTTPS、把真实环境变量放在 `.env.supabase` 等未入库文件中；`.gitignore` 已排除 `.env*`（模板除外）。
-- 当前版本不包含找回密码/邮箱验证、管理员后台、扫码访客来源分析等扩展功能；本地模式图片存储为单机卷，云端模式已改为 Supabase Storage 对象存储，可支持多实例与重新部署。
+- 当前版本不包含找回密码/邮箱验证、云端业务管理后台、扫码访客来源分析等扩展功能；本地模式图片存储为单机卷，云端模式已改为 Supabase Storage 对象存储，可支持多实例与重新部署。仓库内的 `ops-monitor` 是本机只读运维监控台，不是面向多租户的业务后台。
 - 二维码分享页无需登录即可查看，这是产品设计的一部分；敏感内容请使用「停用」或「过期」控制。
 
 ## 12. 设计文档与课程资料
@@ -326,7 +335,25 @@ docker compose --env-file .env.supabase -f docker-compose.supabase.yml logs -f b
 - 部署速查：[deploy/README.md](deploy/README.md)
 - 课程设计报告与作业文档：`docs/course/`（按学习通 02–09 要求整理）
 
-## 13. 许可与致谢
+## 13. 本地运维监控台（ops-monitor）
+
+为了同时观察本机开发栈和公网云端链路，仓库自带一个独立的、无第三方依赖的 Node 监控台，只需本机 Node 18+：
+
+```bash
+cd F:/桌面/群码分享系统
+node ops-monitor/server.mjs
+# 打开 http://127.0.0.1:9600
+```
+
+- **只监听本机** `127.0.0.1:9600`，不建议暴露到公网；无外部 CDN 依赖，支持夜间/日间主题与移动端。
+- **本地 3 项**：本地前端 `localhost:5173`、本地后端 `localhost:8080/actuator/health`、本地 PostgreSQL `qrshare` 库（需 `psql`）。本地后端以 local 模式运行时才与云端数据隔离。
+- **云端 5 项**：Vercel 前端、Railway 后端 `/actuator/health`、Vercel `/api` 到 Railway 的公网代理链路、Supabase PostgreSQL（Session Pooler）、Supabase Storage 桶 `qr-images`。
+- **页面内容**：总状态、每项服务正常/离线、HTTP 状态与延迟、最近 48 次延迟 sparkline 与可用率、本地/云端资源聚合计数（群组、二维码、成员关系、账号、扫码记录、上传/对象数与大小）；每 3 秒自动刷新，可手动“立即刷新”。
+- **接口**：`GET /health`、`GET /api/status`、`POST /api/refresh`。
+- **安全**：云库/Storage 探测配置从 `deploy/.env.supabase` 读取（该文件未入库）；服务端密钥与数据库密码不下发到浏览器，`/api/status` 与页面只返回状态、延迟与聚合计数；所有探测只读，不写业务数据。详细说明见 [ops-monitor/README.md](ops-monitor/README.md)。
+- 本机实测（2026-12-25 20:18）：`/api/status` 返回 8/8 正常（本地 3/3、云端 5/5），本轮耗时约 1.1–1.8 秒；真实浏览器自测 `monitor_ui_check.mjs` 10/10、0 error，截图在 `_course_web_1231/shots/monitor-dark.png`、`monitor-light.png`、`monitor-mobile-light.png`。
+
+## 14. 许可与致谢
 
 本项目为《Web应用技术》课程设计独立完成，学生：穆泓润（网络1231，学号 2023122304）。
 

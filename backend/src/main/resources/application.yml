@@ -10,6 +10,10 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/qrshare}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:qrshare_dev}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:5}
+      minimum-idle: 1
+      connection-timeout: 20000
   jpa:
     open-in-view: false
     hibernate:
