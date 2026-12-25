@@ -54,8 +54,12 @@
             <button type="button" @click="clearKeyword"><SvgIcon name="close" />清除搜索</button>
           </div>
 
-          <div v-if="loading" class="grid" aria-label="正在加载二维码">
-            <div v-for="n in 8" :key="n" class="skeleton-tile"></div>
+          <div v-if="loading" class="grid" aria-label="正在加载二维码" aria-busy="true">
+            <div v-for="n in 8" :key="n" class="skeleton-tile sk-qr" aria-hidden="true">
+              <div class="sk-top"><span class="sk-line sk-w-30"></span><span class="sk-line sk-w-18"></span></div>
+              <div class="sk-mid"><span class="sk-thumb"></span><div class="sk-lines"><span class="sk-line sk-w-85 tall"></span><span class="sk-line sk-w-55"></span><span class="sk-line sk-w-35"></span></div></div>
+              <div class="sk-bottom"><span class="sk-line sk-w-25"></span><span class="sk-line sk-w-18"></span></div>
+            </div>
           </div>
           <div v-else-if="error" class="empty-state">
             <div class="empty-mark"><SvgIcon name="alert" /></div>

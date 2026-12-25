@@ -283,7 +283,8 @@ public class QrCodeService {
     @Transactional(readOnly = true)
     public byte[] qrPng(String token, int size) {
         QrCode q = qrRepo.findByShareToken(token).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "二维码不存在或链接已失效"));
-        ensureAvailable(q);
+        // 工作台、二维码库与管理后台需要为停用或已过期的二维码继续展示缩略图；
+        // 二维码是否可公开访问、可扫码仍由 publicShare / recordScan 中的 ensureAvailable 校验。
         return qrImage.png(token, size);
     }
     @Transactional(readOnly = true)

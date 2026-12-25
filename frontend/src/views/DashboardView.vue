@@ -17,8 +17,12 @@
           <div><div class="panel-title">最近的二维码</div><div class="panel-sub" style="margin-top:5px;padding-left:11px">按最近更新排序，点击任意一条可查看详情</div></div>
           <button class="btn btn-ghost btn-sm" type="button" @click="router.push('/qrcodes')">查看全部 <SvgIcon name="arrow-right" /></button>
         </div>
-        <div v-if="loading" class="group-list">
-          <div v-for="n in 4" :key="n" class="recent-row" aria-hidden="true"><div class="mini-qr skeleton-tile" style="height:38px"></div><div class="recent-main"><div class="recent-title" style="color:var(--ink-4)">加载中…</div></div></div>
+        <div v-if="loading" class="group-list" aria-label="正在加载最近二维码" aria-busy="true">
+          <div v-for="n in 4" :key="n" class="recent-row sk-recent" aria-hidden="true">
+            <span class="mini-qr sk-mini"></span>
+            <span class="recent-main sk-lines"><span class="sk-line sk-w-70"></span><span class="sk-line sk-w-45"></span></span>
+            <span class="sk-line sk-w-12"></span>
+          </div>
         </div>
         <div v-else-if="!recent.length" class="empty-state" style="border:none;margin:0;background:none">
           <div class="empty-mark"><SvgIcon name="qr" /></div>

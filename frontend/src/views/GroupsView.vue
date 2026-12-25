@@ -6,11 +6,18 @@
     </section>
     <div class="reg-strip" aria-hidden="true"><i class="m"></i><i class="c"></i><i class="y"></i><i class="line"></i></div>
     <div class="toolbar">
-      <div class="toolbar-left"><span class="pg-info">共 <b>{{ groupStore.groups.length }}</b> 个群组，当前使用 <b>{{ groupStore.currentGroup?.name || '未选择' }}</b></span></div>
+      <div class="toolbar-left"><span class="pg-info" v-if="loading">正在加载群组列表…</span><span class="pg-info" v-else>共 <b>{{ groupStore.groups.length }}</b> 个群组，当前使用 <b>{{ groupStore.currentGroup?.name || '未选择' }}</b></span></div>
       <div class="toolbar-right"><button class="new-btn" type="button" @click="openCreate"><SvgIcon name="plus" />创建群组</button></div>
     </div>
-    <div v-if="loading" class="groups-grid">
-      <div v-for="n in 3" :key="n" class="group-card skeleton-tile" style="height:230px"></div>
+    <div v-if="loading" class="groups-grid" aria-label="正在加载群组" aria-busy="true">
+      <div v-for="n in 3" :key="n" class="group-card skeleton-tile sk-group" aria-hidden="true">
+        <div class="sk-row between"><span class="sk-line sk-w-45 tall"></span><span class="sk-line sk-w-18"></span></div>
+        <span class="sk-line sk-w-90"></span>
+        <span class="sk-line sk-w-70"></span>
+        <div class="sk-code"><span class="sk-line sk-w-25"></span><span class="sk-line sk-w-35 tall"></span></div>
+        <div class="sk-row between"><span class="sk-line sk-w-20"></span><span class="sk-line sk-w-22"></span><span class="sk-line sk-w-25"></span></div>
+        <div class="sk-row"><span class="sk-btn"></span><span class="sk-btn ghost"></span><span class="sk-btn short"></span></div>
+      </div>
     </div>
     <div v-else-if="!groupStore.groups.length" class="empty-state">
       <div class="empty-mark"><SvgIcon name="users" /></div>
