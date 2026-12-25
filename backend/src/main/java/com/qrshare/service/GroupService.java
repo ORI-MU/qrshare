@@ -18,9 +18,10 @@ public class GroupService {
     private final QrCodeRepository qrRepo;
     private final UserRepository userRepo;
     private final QrCodeService qrCodeService;
+    private final FileStorageService fileStorage;
     private final SecureRandom random = new SecureRandom();
-    public GroupService(ShareGroupRepository groupRepo, GroupMemberRepository memberRepo, QrCodeRepository qrRepo, UserRepository userRepo, QrCodeService qrCodeService) {
-        this.groupRepo = groupRepo; this.memberRepo = memberRepo; this.qrRepo = qrRepo; this.userRepo = userRepo; this.qrCodeService = qrCodeService;
+    public GroupService(ShareGroupRepository groupRepo, GroupMemberRepository memberRepo, QrCodeRepository qrRepo, UserRepository userRepo, QrCodeService qrCodeService, FileStorageService fileStorage) {
+        this.groupRepo = groupRepo; this.memberRepo = memberRepo; this.qrRepo = qrRepo; this.userRepo = userRepo; this.qrCodeService = qrCodeService; this.fileStorage = fileStorage;
     }
     private String newInviteCode() {
         for (int i = 0; i < 20; i++) {
@@ -85,6 +86,17 @@ public class GroupService {
         if (target.getRole() == MemberRole.OWNER || Objects.equals(g.getOwner().getId(), userId)) throw new ApiException(HttpStatus.BAD_REQUEST, "群主不能被移除");
         memberRepo.deleteMembership(groupId, userId);
         return detail(g, MemberRole.OWNER);
+    }
+    @Transactional
+    public void delete(UserPrincipal me, Long groupId) {
+        ShareGroup g = requireGroup(groupId);
+        GroupMember gm = requireMember(groupId, me.id());
+        if (gm.getRole() != MemberRole.OWNER) throw new ApiException(HttpStatus.FORBIDDEN, "只有群主可以删除群组");
+        List<String> imageUrls = qrRepo.findImageContentsByGroupId(groupId);
+        if (groupRepo.deleteGroupCascade(groupId) == 0) throw new ApiException(HttpStatus.NOT_FOUND, "群组不存在或已被删除");
+        for (String url : imageUrls) {
+            if (url != null && !url.isBlank()) fileStorage.deleteByUrl(url);
+        }
     }
     @Transactional
     public GroupDtos.GroupSummary join(UserPrincipal me, GroupDtos.JoinGroupRequest req) {

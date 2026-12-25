@@ -13,6 +13,7 @@ export const groupApi = {
   create: (data) => http.post('/groups', data),
   detail: (id) => http.get(`/groups/${id}`),
   update: (id, data) => http.put(`/groups/${id}`, data),
+  remove: (id) => http.delete(`/groups/${id}`),
   join: (data) => http.post('/groups/join', data),
   removeMember: (groupId, userId) => http.delete(`/groups/${groupId}/members/${userId}`)
 }

@@ -41,6 +41,7 @@
           <button class="btn btn-ghost btn-sm" type="button" @click="openQr(g)">二维码</button>
           <button class="btn btn-ghost btn-sm" type="button" @click="openMembers(g)">成员</button>
           <button v-if="g.role === 'OWNER'" class="btn btn-ghost btn-sm" type="button" title="编辑群组" aria-label="编辑群组" @click="openEdit(g)"><SvgIcon name="edit" /></button>
+          <button v-if="g.role === 'OWNER'" class="btn btn-ghost btn-sm btn-danger" type="button" title="删除群组" :disabled="deletingId === g.id" @click="removeGroup(g)"><SvgIcon :name="deletingId === g.id ? 'refresh' : 'trash'" :class="{ spin: deletingId === g.id }" />删除</button>
         </div>
       </article>
     </div>
@@ -71,7 +72,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import SvgIcon from '../components/SvgIcon.vue'
 import { groupApi } from '../api'
 import { useGroupStore } from '../stores/group'
@@ -84,6 +85,7 @@ const loading = ref(true)
 const dialogOpen = ref(false)
 const editing = ref(null)
 const saving = ref(false)
+const deletingId = ref(null)
 const formError = ref('')
 const form = reactive({ name: '', description: '' })
 
@@ -121,6 +123,18 @@ async function submitGroup() {
 async function copyCode(g) {
   const ok = await copyText(g.inviteCode)
   if (ok) ElMessage.success(`邀请码 ${g.inviteCode} 已复制`); else ElMessage.error('复制失败，请手动选择复制')
+}
+async function removeGroup(g) {
+  try {
+    await ElMessageBox.confirm(`删除群组「${g.name}」后，该群组下的全部二维码、扫码记录、成员关系和已上传的图片资源都会被一并删除，且无法恢复。确定继续吗？`, '删除群组', { type: 'warning', confirmButtonText: '确认删除', cancelButtonText: '取消' })
+  } catch (e) { return }
+  deletingId.value = g.id
+  try {
+    await groupApi.remove(g.id)
+    await groupStore.refresh()
+    ElMessage.success(`群组「${g.name}」已删除`)
+  } catch (e) { ElMessage.error(e.message || '删除群组失败，请稍后再试') }
+  finally { deletingId.value = null }
 }
 function switchGroup(g) { groupStore.setCurrentGroup(g.id); ElMessage.success(`已切换到「${g.name}」`) }
 function openQr(g) { groupStore.setCurrentGroup(g.id); router.push('/qrcodes') }

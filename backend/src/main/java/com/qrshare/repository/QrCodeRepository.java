@@ -19,6 +19,9 @@ public interface QrCodeRepository extends JpaRepository<QrCode, Long> {
     Optional<QrCode> findByShareTokenForUpdate(@Param("token") String token);
     boolean existsByShareToken(String shareToken);
     long countByGroupId(Long groupId);
+    /** Lightweight projection used before deleting a group so uploaded image files can be cleaned up. */
+    @Query(value = "select distinct content from qr_codes where group_id = :groupId and type = 'IMAGE' and content is not null", nativeQuery = true)
+    List<String> findImageContentsByGroupId(@Param("groupId") Long groupId);
     @Query("select q.group.id, count(q) from QrCode q where q.group.id in :groupIds group by q.group.id")
     List<Object[]> countGroupedByGroupIds(@Param("groupIds") Collection<Long> groupIds);
 }
