@@ -18,3 +18,5 @@ uploads/
 *.iml
 .DS_Store
 Thumbs.db
+# deployment tokens
+deploy/.hf_token
