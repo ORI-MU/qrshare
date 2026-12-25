@@ -5,6 +5,7 @@ export const useAuthStore = defineStore('auth', {
   state: () => ({ token: localStorage.getItem('qr_token') || '', user: null, booted: false }),
   getters: {
     isLoggedIn: (s) => !!s.token,
+    isAdmin: (s) => s.user?.role === 'ADMIN',
     displayName: (s) => s.user?.displayName || s.user?.username || '用户'
   },
   actions: {

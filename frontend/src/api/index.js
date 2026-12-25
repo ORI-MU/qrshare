@@ -38,6 +38,27 @@ export const publicApi = {
   qrImageUrl: (token, size = 720) => `${API_BASE}/public/qr/${token}/image?size=${size}`
 }
 
+export const adminApi = {
+  overview: () => http.get('/admin/overview'),
+  users: () => http.get('/admin/users'),
+  createUser: (data) => http.post('/admin/users', data),
+  updateUser: (id, data) => http.put(`/admin/users/${id}`, data),
+  removeUser: (id) => http.delete(`/admin/users/${id}`),
+  groups: () => http.get('/admin/groups'),
+  group: (id) => http.get(`/admin/groups/${id}`),
+  createGroup: (data) => http.post('/admin/groups', data),
+  updateGroup: (id, data) => http.put(`/admin/groups/${id}`, data),
+  removeGroup: (id) => http.delete(`/admin/groups/${id}`),
+  qrcodes: () => http.get('/admin/qrcodes'),
+  qrcode: (id) => http.get(`/admin/qrcodes/${id}`),
+  createQrcode: (data) => http.post('/admin/qrcodes', data),
+  updateQrcode: (id, data) => http.put(`/admin/qrcodes/${id}`, data),
+  removeQrcode: (id) => http.delete(`/admin/qrcodes/${id}`),
+  scans: () => http.get('/admin/scans'),
+  sessions: () => http.get('/admin/sessions'),
+  revokeSession: (id) => http.delete(`/admin/sessions/${id}`)
+}
+
 export const TYPE_META = {
   INVITE: { label: '群组邀请', cls: 'invite' },
   LINK: { label: '链接', cls: 'link' },

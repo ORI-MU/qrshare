@@ -16,6 +16,10 @@
         <button class="nav-item" :class="{ active: isActive('/members') }" type="button" @click="go('/members')"><SvgIcon name="user" /><span>成员管理</span></button>
         <div class="nav-label">设置</div>
         <button class="nav-item" :class="{ active: isActive('/settings') }" type="button" @click="go('/settings')"><SvgIcon name="sliders" /><span>系统设置</span></button>
+        <template v-if="auth.isAdmin">
+          <div class="nav-label">管理</div>
+          <button class="nav-item" :class="{ active: isActive('/admin') }" type="button" @click="go('/admin')"><SvgIcon name="key" /><span>管理后台</span><span class="nav-count">全局</span></button>
+        </template>
       </nav>
       <div class="rail-bottom">
         <div class="rail-group" role="button" tabindex="0" @click="go('/groups')" @keyup.enter="go('/groups')">
@@ -63,6 +67,7 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item command="settings">个人设置</el-dropdown-item>
+                <el-dropdown-item v-if="auth.isAdmin" command="admin">管理后台</el-dropdown-item>
                 <el-dropdown-item command="qrcodes">二维码管理</el-dropdown-item>
                 <el-dropdown-item command="theme">{{ themeStore.mode === 'dark' ? '切换到日间模式' : '切换到夜间模式' }}</el-dropdown-item>
                 <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
@@ -114,6 +119,7 @@ function submitSearch() {
 
 async function onUserCommand(cmd) {
   if (cmd === 'settings') go('/settings')
+  else if (cmd === 'admin') go('/admin')
   else if (cmd === 'qrcodes') go('/qrcodes')
   else if (cmd === 'theme') themeStore.toggle()
   else if (cmd === 'logout') {

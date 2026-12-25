@@ -11,6 +11,7 @@ public interface GroupMemberRepository extends JpaRepository<GroupMember, Long> 
     Optional<GroupMember> findByGroupIdAndUserId(Long groupId, Long userId);
     boolean existsByGroupIdAndUserId(Long groupId, Long userId);
     long countByGroupId(Long groupId);
+    long countByUserId(Long userId);
     @EntityGraph(attributePaths = {"user", "group"})
     List<GroupMember> findAllByUserId(Long userId);
     @EntityGraph(attributePaths = "user")

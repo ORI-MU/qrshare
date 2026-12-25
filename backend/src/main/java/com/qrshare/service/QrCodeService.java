@@ -198,6 +198,60 @@ public class QrCodeService {
         qrRepo.delete(q);
         if (type == QrType.IMAGE) fileStorage.deleteByUrl(content);
     }
+    /** 管理员可跨群组新建二维码；创建者记为群主，邀请二维码仍由系统在创建群组时自动生成。 */
+    @Transactional
+    public QrDtos.QrResponse createAsAdmin(QrDtos.CreateQrRequest req) {
+        ShareGroup group = groupRepo.findById(req.groupId()).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "所选群组不存在"));
+        QrType type = parseType(req.type());
+        if (type == QrType.INVITE) throw new ApiException(HttpStatus.BAD_REQUEST, "群组邀请二维码由系统自动生成");
+        String title = req.title() == null ? "" : req.title().trim();
+        if (title.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "标题不能为空");
+        if (title.length() > 60) throw new ApiException(HttpStatus.BAD_REQUEST, "标题最多 60 个字符");
+        String content = normalizeContent(type, req.content());
+        String desc = req.description() == null ? null : req.description().trim();
+        if (desc != null && desc.isEmpty()) desc = null;
+        if (desc != null && desc.length() > 200) throw new ApiException(HttpStatus.BAD_REQUEST, "描述最多 200 个字符");
+        QrCode q = new QrCode();
+        q.setGroup(group); q.setCreator(group.getOwner()); q.setTitle(title); q.setDescription(desc); q.setType(type); q.setContent(content);
+        q.setShareToken(newShareToken()); q.setStatus(QrStatus.ACTIVE); q.setScanCount(0); q.setExpiresAt(validExpiry(req.expiresAt()));
+        qrRepo.save(q);
+        return toResponse(q);
+    }
+    /** 管理员可修改任意二维码；仍保留“邀请二维码不能修改内容/停用”的业务约束。 */
+    @Transactional
+    public QrDtos.QrResponse updateAsAdmin(Long id, QrDtos.UpdateQrRequest req) {
+        QrCode q = qrRepo.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "二维码不存在或已被删除"));
+        if (req.title() != null) { String t = req.title().trim(); if (t.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "标题不能为空"); if (t.length() > 60) throw new ApiException(HttpStatus.BAD_REQUEST, "标题最多 60 个字符"); q.setTitle(t); }
+        if (req.description() != null) { String d = req.description().trim(); if (d.length() > 200) throw new ApiException(HttpStatus.BAD_REQUEST, "描述最多 200 个字符"); q.setDescription(d.isEmpty() ? null : d); }
+        if (req.content() != null) {
+            if (q.getType() == QrType.INVITE) throw new ApiException(HttpStatus.BAD_REQUEST, "群组邀请二维码由系统自动生成，不能修改内容");
+            String newContent = normalizeContent(q.getType(), req.content());
+            if (q.getType() == QrType.IMAGE && !newContent.equals(q.getContent())) {
+                String old = q.getContent();
+                q.setContent(newContent);
+                fileStorage.deleteByUrl(old);
+            } else { q.setContent(newContent); }
+        }
+        if (req.status() != null) {
+            QrStatus st; try { st = QrStatus.valueOf(req.status().trim().toUpperCase()); } catch (IllegalArgumentException e) { throw new ApiException(HttpStatus.BAD_REQUEST, "不支持的二维码状态"); }
+            if (q.getType() == QrType.INVITE && st == QrStatus.DISABLED) throw new ApiException(HttpStatus.BAD_REQUEST, "群组邀请二维码不能停用");
+            q.setStatus(st);
+        }
+        if (Boolean.TRUE.equals(req.neverExpires())) q.setExpiresAt(null);
+        else if (req.expiresAt() != null) q.setExpiresAt(validExpiry(req.expiresAt()));
+        qrRepo.save(q);
+        return toResponse(q);
+    }
+    /** 管理员可删除任意非邀请二维码，并同步清理对应的上传图片。 */
+    @Transactional
+    public void deleteAsAdmin(Long id) {
+        QrCode q = qrRepo.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "二维码不存在或已被删除"));
+        if (q.getType() == QrType.INVITE) throw new ApiException(HttpStatus.BAD_REQUEST, "群组邀请二维码是群组保留的邀请入口，不能删除");
+        String content = q.getContent();
+        QrType type = q.getType();
+        qrRepo.delete(q);
+        if (type == QrType.IMAGE) fileStorage.deleteByUrl(content);
+    }
     private void ensureAvailable(QrCode q) {
         if (q.getStatus() != QrStatus.ACTIVE) throw new ApiException(HttpStatus.GONE, "该二维码已停用");
         if (q.getExpiresAt() != null && !q.getExpiresAt().isAfter(Instant.now())) throw new ApiException(HttpStatus.GONE, "该二维码已过期");

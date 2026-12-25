@@ -46,6 +46,10 @@ app:
   supabase-url: ${SUPABASE_URL:}
   supabase-service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:}
   supabase-storage-bucket: ${SUPABASE_STORAGE_BUCKET:qr-images}
+  admin:
+    username: ${ADMIN_USERNAME:ori}
+    password: ${ADMIN_PASSWORD:114514}
+    display-name: ${ADMIN_DISPLAY_NAME:ORI}
 logging:
   level:
     org.hibernate.SQL: warn

@@ -63,8 +63,9 @@ async function submit() {
   try {
     await auth.login({ username: form.username, password: form.password })
     ElMessage.success('登录成功')
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
-    const target = redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/'
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+    let target = redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : ''
+    if (!target) target = auth.user?.role === 'ADMIN' ? '/admin' : '/'
     router.replace(target)
   } catch (e) { error.value = e.message || '登录失败，请稍后再试' }
   finally { loading.value = false }
