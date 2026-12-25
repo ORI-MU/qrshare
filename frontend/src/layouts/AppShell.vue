@@ -40,7 +40,9 @@
           <div class="crumb" aria-label="当前位置">
             <template v-for="(c, i) in crumbs" :key="i">
               <span v-if="i > 0" class="sep">/</span>
-              <b v-if="i === crumbs.length - 1">{{ c }}</b><span v-else>{{ c }}</span>
+              <b v-if="i === crumbs.length - 1">{{ c }}</b>
+              <button v-else-if="crumbPath(c)" class="crumb-link" type="button" @click="go(crumbPath(c))">{{ c }}</button>
+              <span v-else>{{ c }}</span>
             </template>
           </div>
         </div>
@@ -98,6 +100,8 @@ const mobileOpen = ref(false)
 const keyword = ref(route.name === 'qrcodes' ? String(route.query.keyword || '') : '')
 const searchInput = ref(null)
 const crumbs = computed(() => route.meta.crumb || ['工作台'])
+const crumbTargets = { '工作台': '/', '群组': '/groups' }
+function crumbPath(label) { return crumbTargets[label] || '' }
 
 function go(path) { mobileOpen.value = false; if (route.path !== path) router.push(path) }
 function isActive(path) { return path === '/' ? route.path === '/' : route.path === path || (path === '/groups' && false) }

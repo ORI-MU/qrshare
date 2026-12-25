@@ -101,6 +101,8 @@ h1,h2,h3,h4,p{margin:0;}
 .crumb{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-3);letter-spacing:.05em;line-height:1;white-space:nowrap;overflow:hidden;}
 .crumb .sep{font-family:var(--f-tech);color:var(--ink-4);font-size:10px;}
 .crumb b{color:var(--ink);font-weight:700;letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis;}
+.crumb-link{appearance:none;background:none;border:none;padding:0;margin:0;color:inherit;font:inherit;letter-spacing:inherit;line-height:1;cursor:pointer;transition:color .15s;overflow:hidden;text-overflow:ellipsis;}
+.crumb-link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px;}
 .top-right{display:flex;align-items:center;gap:10px;flex:none;}
 .search{width:300px;height:34px;background:var(--input-bg);border:1px solid var(--line-strong);display:flex;align-items:center;gap:8px;padding:0 8px 0 11px;color:var(--ink-4);transition:border-color .15s;}
 .search:focus-within{border-color:var(--focus);}
@@ -394,9 +396,9 @@ textarea.input{height:auto;padding:9px 11px;line-height:1.6;resize:vertical;min-
 .member-table tr:last-child td{border-bottom:none;}
 .member-table tr:hover td{background:var(--surface-2);}
 .member-cell{display:flex;align-items:center;gap:10px;min-width:0;}
-.member-ava{width:32px;height:32px;border-radius:50%;background:var(--surface-3);border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ink);flex:none;}
+.member-ava{width:32px;height:32px;border-radius:50%;background:var(--surface-3);border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;flex:none;margin-top:0;font-family:var(--f-sans);font-size:12px;font-weight:700;line-height:1;letter-spacing:0;color:var(--ink);}
 .member-cell b{display:block;color:var(--ink);font-size:13px;line-height:1.25;}
-.member-cell span{display:block;font-family:var(--f-tech);font-size:10px;color:var(--ink-4);margin-top:3px;line-height:1;}
+.member-cell > div > span{display:block;font-family:var(--f-tech);font-size:10px;color:var(--ink-4);margin-top:3px;line-height:1;}
 .role-pill{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;border:1px solid var(--line-strong);color:var(--ink-2);padding:3px 7px 2px;line-height:1;white-space:nowrap;}
 .role-pill.owner{background:var(--signal);border-color:var(--signal);color:var(--on-signal);}
 .table-actions{display:flex;gap:6px;justify-content:flex-end;}
