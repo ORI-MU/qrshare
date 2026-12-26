@@ -73,6 +73,49 @@ button{font:inherit;cursor:pointer;}
 .svc-detail{font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px;padding-left:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;}
 .svc-detail a{color:var(--link);text-decoration:none;white-space:nowrap;font-size:10.5px;}
 .svc-detail a:hover{text-decoration:underline;}
+.svc-detail .link-btn{border:0;background:transparent;color:var(--link);font:inherit;font-size:10.5px;font-weight:600;padding:0;cursor:pointer;white-space:nowrap;}
+.svc-detail .link-btn:hover{text-decoration:underline;}
+.svc-detail .link-sep{color:var(--faint);margin:0 5px;}
+.launchpad,.access{margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);}
+.section-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:10px;}
+.section-head h3{margin:0;font-size:14px;font-weight:800;letter-spacing:.3px;}
+.section-head span{font-size:11px;color:var(--muted);line-height:1.5;}
+.launch-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;}
+.launch-group{border:1px solid var(--border);background:var(--surface2);border-radius:10px;padding:10px 12px;min-width:0;}
+.lg-head{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap;}
+.lg-head b{color:var(--text);font-size:12.5px;}
+.lg-tag{display:inline-flex;width:20px;height:20px;border-radius:5px;align-items:center;justify-content:center;font-size:10px;font-weight:900;flex:0 0 auto;}
+.lg-tag.local{background:rgba(83,160,255,.13);color:#69adff;border:1px solid rgba(83,160,255,.25);}
+.lg-tag.cloud{background:var(--green-bg);color:var(--green);border:1px solid rgba(61,220,151,.22);}
+:root[data-theme="light"] .lg-tag.local{color:#1667c4;}
+.quick-btns{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));}
+.quick-btns.cloud{grid-template-columns:repeat(4,minmax(0,1fr));}
+.quick{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;text-decoration:none;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:8px 10px;min-width:0;transition:border-color .15s,transform .15s;font:inherit;cursor:pointer;line-height:1.35;}
+.quick:hover{border-color:var(--green);transform:translateY(-1px);}
+.quick.primary{border-color:rgba(61,220,151,.38);background:var(--green-bg);}
+.quick b{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:4px;max-width:100%;}
+.quick small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.quick .arrow{margin-left:auto;color:var(--link);font-weight:700;}
+.access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.cred-card{border:1px solid var(--border);background:var(--surface2);border-radius:10px;padding:10px 12px;min-width:0;}
+.cred-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.cred-head b{font-size:12.5px;}
+.cred-badge{margin-left:auto;font-size:10px;border:1px solid var(--border);border-radius:999px;padding:2px 7px;color:var(--muted);white-space:nowrap;}
+.cred-sub{font-size:10.5px;color:var(--muted);margin:3px 0 8px;line-height:1.45;word-break:break-all;}
+.cred-table{display:flex;flex-direction:column;gap:4px;}
+.cred-row{display:flex;align-items:center;gap:7px;font-size:11px;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:4px 7px;}
+.cred-row .lbl{flex:0 0 48px;color:var(--muted);font-size:10.5px;}
+.cred-row code{font-family:Consolas,"Cascadia Mono",monospace;font-size:11px;color:var(--text);word-break:break-all;min-width:0;flex:1;}
+.cred-row .pair{display:flex;flex:1;align-items:center;gap:5px;min-width:0;flex-wrap:wrap;}
+.cred-row .pair code{flex:0 1 auto;}
+.cred-row .sep{color:var(--faint);}
+.cred-row .copy{border:0;background:transparent;color:var(--link);font-size:10px;font-weight:700;cursor:pointer;padding:1px 4px;border-radius:4px;flex:0 0 auto;}
+.cred-row .copy:hover{background:var(--green-bg);}
+.cred-foot{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap;}
+.cred-link{font-size:10.5px;color:var(--link);background:transparent;border:0;padding:2px 0;text-decoration:none;cursor:pointer;font-weight:600;}
+.cred-link:hover{text-decoration:underline;}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--surface);padding:8px 14px;border-radius:8px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:99;box-shadow:var(--shadow);max-width:90vw;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 .bottom-grid{display:grid;grid-template-columns:1fr 1.18fr .96fr;gap:18px;margin-top:18px;}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);}
 .card h3{margin:0 0 3px;font-size:14px;font-weight:800;letter-spacing:.3px;}
@@ -89,8 +132,8 @@ button{font:inherit;cursor:pointer;}
 .legend i.g{background:var(--green);} .legend i.r{background:var(--red);}
 .footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--faint);font-size:11px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);}
 .loading-state{opacity:.55;}
-@media (max-width:1050px){.cols{grid-template-columns:1fr;}.bottom-grid{grid-template-columns:1fr 1fr;}.notes-card{grid-column:1/-1;}}
-@media (max-width:650px){.wrap{padding:16px 14px;}.brand h1{font-size:19px;}.hero{padding:15px;}.stat{min-width:92px;border-left:0;padding-left:0;border-right:1px solid var(--border);padding-right:12px;}.hero-stats{gap:12px;}.bottom-grid{grid-template-columns:1fr;}.spark{width:92px;}.actions{gap:6px;}}
+@media (max-width:1050px){.cols{grid-template-columns:1fr;}.bottom-grid{grid-template-columns:1fr 1fr;}.notes-card{grid-column:1/-1;}.launch-grid{grid-template-columns:1fr;}.quick-btns.cloud{grid-template-columns:repeat(2,minmax(0,1fr));}.access-grid{grid-template-columns:1fr;}}
+@media (max-width:650px){.wrap{padding:16px 14px;}.brand h1{font-size:19px;}.hero{padding:15px;}.stat{min-width:92px;border-left:0;padding-left:0;border-right:1px solid var(--border);padding-right:12px;}.hero-stats{gap:12px;}.bottom-grid{grid-template-columns:1fr;}.spark{width:92px;}.actions{gap:6px;}.quick-btns{grid-template-columns:1fr;}.quick-btns.cloud{grid-template-columns:1fr;}.quick{flex-direction:row;align-items:center;gap:6px;flex-wrap:wrap;}.quick small{margin-left:auto;}.cred-row{flex-wrap:wrap;}.cred-row .lbl{flex:0 0 100%;}}
 </style>
 </head>
 <body>
@@ -120,6 +163,29 @@ button{font:inherit;cursor:pointer;}
     </div>
   </section>
 
+  <section class="launchpad" aria-label="快捷入口">
+    <div class="section-head"><h3>快捷入口</h3><span>本地与云端网页并排；本地直接唤起 VS Code、pgAdmin，云端直接打开已部署网页与控制台。</span></div>
+    <div class="launch-grid">
+      <div class="launch-group">
+        <div class="lg-head"><span class="lg-tag local">L</span><b>本地</b><span>localhost · 开发验收栈</span></div>
+        <div class="quick-btns">
+          <a class="quick primary" href="http://localhost:5173" target="_blank" rel="noopener"><b>本地网页 <span class="arrow">↗</span></b><small>localhost:5173</small></a>
+          <button class="quick" type="button" data-open="vscode-project"><b>VS Code 项目 <span class="arrow">↗</span></b><small>打开群码分享系统源码</small></button>
+          <button class="quick" type="button" data-open="pgadmin"><b>pgAdmin 4 <span class="arrow">↗</span></b><small>本地数据库图形界面</small></button>
+        </div>
+      </div>
+      <div class="launch-group">
+        <div class="lg-head"><span class="lg-tag cloud">C</span><b>云端</b><span>公网入口 · 已部署</span></div>
+        <div class="quick-btns cloud">
+          <a class="quick primary" href="https://qrshare-ori-mu.vercel.app" target="_blank" rel="noopener"><b>云端网页 <span class="arrow">↗</span></b><small>qrshare-ori-mu.vercel.app</small></a>
+          <a class="quick" href="https://railway.com/project/971892f6-2e04-4f5b-87bc-2a1f68f917e3/service/c1848ac1-e768-4836-8b1d-c7bc06b97576" target="_blank" rel="noopener"><b>Railway 部署 <span class="arrow">↗</span></b><small>后端服务控制台</small></a>
+          <a class="quick" href="https://supabase.com/dashboard/project/ftyzlzxezkespnvmbhde/editor" target="_blank" rel="noopener"><b>Supabase 数据表 <span class="arrow">↗</span></b><small>云端数据库</small></a>
+          <a class="quick" href="https://supabase.com/dashboard/project/ftyzlzxezkespnvmbhde/storage/buckets/qr-images" target="_blank" rel="noopener"><b>对象存储 <span class="arrow">↗</span></b><small>qr-images 公开桶</small></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <main class="cols">
     <section class="panel" aria-label="本地环境">
       <div class="panel-head"><div class="scope-mark local">L</div><div><h3 class="panel-title">本地环境</h3><p class="panel-sub">localhost · 本机开发验收栈</p></div><span class="count-pill" id="localPill">—</span></div>
@@ -130,6 +196,11 @@ button{font:inherit;cursor:pointer;}
       <div id="cloudList"><div class="svc loading-state">正在检测云端服务…</div></div>
     </section>
   </main>
+
+  <section class="access" aria-label="账号与密码">
+    <div class="section-head"><h3>账号与密码</h3><span>演示账号与数据库连接凭据 · 仅本机监控台显示 · 可一键复制</span></div>
+    <div class="access-grid" id="accessGrid"><div class="cred-card loading-state">正在读取凭据…</div></div>
+  </section>
 
   <section class="bottom-grid">
     <div class="card">
@@ -144,12 +215,13 @@ button{font:inherit;cursor:pointer;}
       <h3>监控说明</h3><p class="hint">只读探测，不修改业务数据</p>
       <div class="legend"><i class="g"></i>正常：接口可达 / 健康检查 UP / 数据库可查询</div>
       <div class="legend"><i class="r"></i>离线：超时、连接失败或健康检查异常</div>
-      <p class="note" style="margin:9px 0 0;">本监控台只监听 <b>127.0.0.1</b>，云端密钥仅由本机服务端读取，<b>不会下发给浏览器</b>。延迟折线展示最近 48 次探测；数据库计数偶尔因连接池繁忙显示为上次成功值。</p>
+      <p class="note" style="margin:9px 0 0;">本监控台只监听 <b>127.0.0.1</b>。云端服务端密钥仍只由本机服务端读取、<b>不会下发浏览器</b>；页面只展示本项目登录账号与数据库连接凭据，供本机验收使用，请勿把此页面暴露到公网。延迟折线展示最近 48 次探测；数据库计数偶尔因连接池繁忙显示为上次成功值。</p>
     </div>
   </section>
 
   <footer class="footer"><span>群码分享 · ops-monitor · 本地优先的混合云可观测性</span><span id="footInfo">只读探测 · 127.0.0.1</span></footer>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const $=s=>document.querySelector(s);
 let data=null, busy=false, lastErrorAt=0;
@@ -158,13 +230,32 @@ const fmtInt=n=>n==null?'—':Number(n).toLocaleString('zh-CN');
 function fmtBytes(n){ if(n==null||!Number.isFinite(Number(n))) return '—'; n=Number(n); if(n<1024) return n+' B'; if(n<1048576) return (n/1024).toFixed(1)+' KB'; if(n<1073741824) return (n/1048576).toFixed(2)+' MB'; return (n/1073741824).toFixed(2)+' GB'; }
 function timeText(iso){ try{return new Date(iso).toLocaleTimeString('zh-CN',{hour12:false});}catch{return '—';} }
 function sparkPath(hist){ if(!hist||!hist.length) return ''; const vals=hist.slice(-40).map(h=>h.ok?Math.max(1,h.ms):0); const w=140,hh=24,p=2; const max=Math.max(...vals,1); const step=vals.length>1?w/(vals.length-1):0; return vals.map((v,i)=>((i?'L':'M')+' '+(i*step).toFixed(1)+' '+(hh-p-(v/max)*(hh-p*2)).toFixed(1))).join(' '); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function renderService(s){
   const ok=s.ok; const upt= s.history?.length? Math.round(s.history.filter(h=>h.ok).length/s.history.length*100):null;
   const lat = s.httpStatus ? (s.httpStatus+' · '+fmtMs(s.latencyMs)) : fmtMs(s.latencyMs);
-  const link = s.link ? '<a href="'+s.link+'" target="_blank" rel="noopener">'+s.linkText+' ↗</a>' : '';
+  const link = (s.links||[]).map(l=>l.action
+    ? '<button type="button" class="link-btn" data-open="'+esc(l.action)+'">'+esc(l.label)+' ↗</button>'
+    : '<a href="'+esc(l.href)+'" target="_blank" rel="noopener">'+esc(l.label)+'</a>').join('<span class="link-sep">·</span>');
   return '<div class="svc"><div class="svc-top"><span class="dot '+(ok?'ok':'bad')+'"></span><div class="svc-title"><b>'+s.name+'</b><span>'+s.desc+'</span></div><span class="chip '+(ok?'ok':'bad')+'">'+(ok?'正常':'离线')+'</span></div>'+
     '<div class="svc-mid"><span class="lat">'+lat+'</span><svg class="spark" viewBox="0 0 140 24" aria-hidden="true"><path class="'+(ok?'':'badline')+'" d="'+sparkPath(s.history)+'"/></svg><span class="uptime">近 48 次可用 '+(upt==null?'—':upt+'%')+'</span></div>'+
     '<div class="svc-detail"><span>'+s.detail+'</span>'+link+'</div></div>';
+}
+function renderCredentials(c){
+  const cards=[...(c.web||[]),...(c.databases||[])];
+  if(!cards.length){ $('#accessGrid').innerHTML='<div class="cred-card">暂无凭据信息</div>'; return; }
+  $('#accessGrid').innerHTML=cards.map(card=>{
+    const scope=card.scope==='local'?'local':'cloud'; const badge=scope==='local'?'L':'C';
+    let rows='';
+    if(card.accounts){
+      rows=card.accounts.map(a=>'<div class="cred-row"><span class="lbl">'+esc(a.role)+'</span><div class="pair"><code>'+esc(a.username)+'</code><span class="sep">/</span><code>'+esc(a.password)+'</code></div><button class="copy" type="button" data-copy="'+esc(a.username+' / '+a.password)+'">复制</button></div>').join('');
+    } else {
+      rows=(card.fields||[]).map(f=>'<div class="cred-row"><span class="lbl">'+esc(f.label)+'</span><code>'+esc(f.value)+'</code><button class="copy" type="button" data-copy="'+esc(f.value)+'">复制</button></div>').join('');
+    }
+    let action=''; if(card.href) action='<a class="cred-link" href="'+esc(card.href)+'" target="_blank" rel="noopener">'+esc(card.hrefLabel)+'</a>';
+    else if(card.action) action='<button class="cred-link" type="button" data-open="'+esc(card.action)+'">'+esc(card.actionLabel)+' ↗</button>';
+    return '<div class="cred-card '+scope+'"><div class="cred-head"><span class="lg-tag '+scope+'">'+badge+'</span><b>'+esc(card.title)+'</b><span class="cred-badge">'+esc(scope==='local'?'本地':'云端')+'</span></div><p class="cred-sub">'+esc(card.subtitle)+'</p><div class="cred-table">'+rows+'</div><div class="cred-foot">'+action+'</div></div>';
+  }).join('');
 }
 function renderMetrics(el, items){ el.innerHTML=items.map(([k,v])=>'<div class="metric"><span class="mk">'+k+'</span><span class="mv">'+v+'</span></div>').join(''); }
 function render(){
@@ -180,11 +271,31 @@ function render(){
   const setPill=(el,u,t)=>{ el.textContent=u+' / '+t+' 正常'; el.className='count-pill '+(u===t?'ok':'bad'); };
   setPill($('#localPill'),s.localUp,s.localTotal); setPill($('#cloudPill'),s.cloudUp,s.cloudTotal);
   $('#localList').innerHTML=local.map(renderService).join(''); $('#cloudList').innerHTML=cloud.map(renderService).join('');
+  renderCredentials(data.credentials||{});
   const lm=data.metrics?.local||{}, cm=data.metrics?.cloud||{};
   renderMetrics($('#localMetrics'),[['群组',fmtInt(lm.groups)],['二维码',fmtInt(lm.qrCodes)],['成员关系',fmtInt(lm.members)],['账号',fmtInt(lm.users)],['扫码记录',fmtInt(lm.scans)],['上传文件',fmtInt(lm.uploadFiles)+'<small> · '+fmtBytes(lm.uploadBytes)+'</small>']]);
   renderMetrics($('#cloudMetrics'),[['群组',fmtInt(cm.groups)],['二维码',fmtInt(cm.qrCodes)],['成员关系',fmtInt(cm.members)],['账号',fmtInt(cm.users)],['扫码记录',fmtInt(cm.scans)],['Storage 对象',fmtInt(cm.storageObjects)+'<small> · '+fmtBytes(cm.storageBytes)+'</small>']]);
   $('#footInfo').textContent='只读探测 · 上次检测 '+timeText(data.checkedAt);
 }
+let toastTimer=null;
+function toast(msg){ const el=$('#toast'); if(!el) return; el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),1900); }
+async function copyText(text){
+  let ok=false;
+  try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); ok=true; } }catch(e){}
+  if(!ok){ try{ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove(); }catch(e){} }
+  toast(ok?'已复制：'+text:'复制失败，请手动选择文本');
+}
+async function openLocal(target){
+  try{
+    const r=await fetch('/api/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target})});
+    const j=await r.json();
+    if(j.ok) toast(j.message || '已打开本地应用'); else toast(j.error || '打开失败');
+  }catch(e){ toast('无法连接本机监控台服务'); }
+}
+document.addEventListener('click',e=>{
+  const cp=e.target.closest('[data-copy]'); if(cp){ copyText(cp.getAttribute('data-copy')); return; }
+  const op=e.target.closest('[data-open]'); if(op){ openLocal(op.getAttribute('data-open')); }
+});
 async function load(manual=false){
   if(busy) return; busy=true; const btn=$('#refreshBtn'); if(manual){btn.disabled=true;btn.textContent='检测中…';}
   try{
