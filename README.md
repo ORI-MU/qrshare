@@ -236,7 +236,7 @@ npm run dev
 | `crud_audit.py` | 113 / 113 通过，0 失败 | 隔离审计库全量 CRUD、权限、输入校验、级联删除、公开分享与本地文件清理回归；结束后测试用户与文件残留为 0 |
 | `group_delete_ui_check.mjs` | 8 / 8 通过，0 error | 本地与公网真实浏览器：群主卡片删除按钮、二次确认弹窗（取消/确认）、卡片消失、接口 404、运行无异常 |
 | `public_group_delete_e2e.mjs` | 19 / 19 通过 | 公网全链路删除：TEXT/LINK/IMAGE/邀请二维码与扫码记录、公开分享失效、Supabase PostgreSQL 级联计数归零、Storage 中对应图片对象删除、群主账号保留 |
-| `monitor_ui_check2.mjs` | 14 / 14 通过，控制台 0 error | 运维监控台真实浏览器：8 项服务、本地与云端网页并排快捷入口、VS Code/pgAdmin 唤起入口、云端部署页链接、四张账号密码卡、service_role 未下发、复制按钮、sparkline、明暗主题、移动端无横向溢出 |
+| `monitor_ui_check2.mjs` | 14 / 14 通过，控制台 0 error | 运维监控台真实浏览器：8 项服务、顶部左侧本地/右侧云端 8 个快捷入口（含 Vercel/Railway/Supabase）、卡片内无重复跳转、四张账号密码卡、service_role 未下发、复制按钮、sparkline、明暗主题、移动端无横向溢出 |
 | `admin_crud_audit.py local` / `cloud` | 本地 50 / 50、云端 50 / 50 | 管理员鉴权 401/403、总览与五类列表一致、用户/群组/二维码/会话 CRUD、改密与降权撤销会话、禁止删自己、跨账号删除级联、图片上传清理、INVITE 保护、清理后数据集合与计数恢复 |
 | `admin_ui_check.mjs`（本地 / 公网） | 本地 11 / 11、公网 11 / 11，控制台 0 error | 真实浏览器管理员登录直达 /admin、6 统计卡、五类列表、新建对话框、日/夜间主题、普通用户被路由守卫拦下、无运行时异常 |
 | `launcher_ui_check.mjs` | 20 / 20 通过，控制台 0 error | 启动台真实浏览器：初始仅数据库常驻、双主题、一键启动 4/4 在线、四日志页签、账号复制、重启、停止、再次启动、移动端无横向溢出 |
@@ -405,11 +405,11 @@ node ops-monitor/server.mjs
 - **本地 3 项**：本地前端 `localhost:5173`、本地后端 `localhost:8080/actuator/health`、本地 PostgreSQL `qrshare` 库（需 `psql`）。本地后端以 local 模式运行时才与云端数据隔离。
 - **云端 5 项**：Vercel 前端、Railway 后端 `/actuator/health`、Vercel `/api` 到 Railway 的公网代理链路、Supabase PostgreSQL（Session Pooler）、Supabase Storage 桶 `qr-images`。
 - **页面内容**：总状态、每项服务正常/离线、HTTP 状态与延迟、最近 48 次延迟 sparkline 与可用率、本地/云端资源聚合计数（群组、二维码、成员关系、账号、扫码记录、上传/对象数与大小）；每 3 秒自动刷新，可手动“立即刷新”。
-- **快捷入口（2026-12-26 新增）**：页面顶部把本地与云端网页并排放在一起；本地入口可直接打开本地网页、唤起 VS Code 项目与 pgAdmin 4；云端的云端前端、云端后端、公网 API、云端数据库、对象存储卡片都提供云端网页、Railway 部署页或 Supabase 数据表/存储桶链接，直接跳转到对应已部署网页或控制台。
+- **快捷入口**：页面顶部左侧是本地入口（本地网页、VS Code 项目、pgAdmin 4），右侧集中放云端与 Supabase 等控制台入口（云端网页、Vercel 控制台、Railway 部署、Supabase 数据表、Supabase 存储桶），共 8 个；服务卡片与凭据卡片内不再重复放跳转链接。
 - **账号与密码（2026-12-26 新增）**：页面下方展示本地/云端网页登录账号（管理员 `ORI / 114514`，本地演示群主 `owner_110941 / Passw0rd!`，云端演示群主 `owner_115267 / Passw0rd!`）以及本地 PostgreSQL、云端 Supabase 数据库连接账号与密码，每行可一键复制；仅供 `127.0.0.1` 本机监控台使用。
 - **接口**：`GET /health`、`GET /api/status`、`POST /api/refresh`、`POST /api/open`（本机唤起 VS Code/pgAdmin，仅允许同源 JSON 与固定白名单目标）。
 - **安全**：云库/Storage 探测配置从 `deploy/.env.supabase` 读取（该文件未入库）；Supabase service_role 密钥仍只在服务端使用、不下发浏览器，`/api/status` 返回状态、延迟、聚合计数以及按用户要求显示的登录账号与数据库连接凭据；所有探测只读，不写业务数据。详细说明见 [ops-monitor/README.md](ops-monitor/README.md)。
-- 实测（2026-12-26）：真实浏览器自测 `monitor_ui_check2.mjs` 14/14、0 error；`POST /api/open` 分别成功唤起 VS Code 项目窗口与 pgAdmin 4 窗口，跨站 Origin 返回 403、GET 返回 405；截图在 `_course_web_1231/shots/monitor2-dark.png`、`monitor2-light.png`、`monitor2-mobile-light.png`。
+- 实测（2026-12-27 更新）：真实浏览器自测 `monitor_ui_check2.mjs` 14/14、0 error（含服务卡片跳转数为 0 的断言）；`POST /api/open` 分别成功唤起 VS Code 项目窗口与 pgAdmin 4 窗口，跨站 Origin 返回 403、GET 返回 405；截图在 `_course_web_1231/shots/monitor2-dark.png`、`monitor2-light.png`、`monitor2-mobile-light.png`。
 
 ## 15. 许可与致谢
 

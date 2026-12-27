@@ -55,6 +55,7 @@ const launchTargets = {
   'vscode-backend': { exe: VSCODE, args: [path.join(ROOT, 'backend')], cwd: ROOT, label: 'VS Code（后端）' },
   pgadmin: { exe: PGADMIN, args: [], cwd: path.dirname(PGADMIN), label: 'pgAdmin 4' }
 };
+const vercelDashboardUrl = 'https://vercel.com/ori-mu/qrshare';
 const railwayUrl = 'https://railway.com/project/971892f6-2e04-4f5b-87bc-2a1f68f917e3/service/c1848ac1-e768-4836-8b1d-c7bc06b97576';
 const supabaseProjectUrl = 'https://supabase.com/dashboard/project/ftyzlzxezkespnvmbhde';
 const supabaseEditorUrl = supabaseProjectUrl + '/editor';
@@ -62,6 +63,7 @@ const supabaseStorageUrl = supabaseProjectUrl + '/storage/buckets/' + encodeURIC
 const shortcuts = {
   localWeb: 'http://localhost:5173',
   cloudWeb: cloud.frontend,
+  vercel: vercelDashboardUrl,
   railway: railwayUrl,
   supabaseProject: supabaseProjectUrl,
   supabaseEditor: supabaseEditorUrl,
@@ -70,15 +72,15 @@ const shortcuts = {
 function credentials() {
   return {
     web: [
-      { scope: 'local', title: '本地网页', subtitle: 'http://localhost:5173', href: shortcuts.localWeb, hrefLabel: '打开本地网页 ↗',
+      { scope: 'local', title: '本地网页', subtitle: 'http://localhost:5173',
         accounts: [ { role: '管理员', username: 'ORI', password: '114514' }, { role: '演示群主', username: 'owner_110941', password: 'Passw0rd!' } ] },
-      { scope: 'cloud', title: '云端网页', subtitle: cloud.frontend.replace(/^https?:\/\//, ''), href: shortcuts.cloudWeb, hrefLabel: '打开云端网页 ↗',
+      { scope: 'cloud', title: '云端网页', subtitle: cloud.frontend.replace(/^https?:\/\//, ''),
         accounts: [ { role: '管理员', username: 'ORI', password: '114514' }, { role: '演示群主', username: 'owner_115267', password: 'Passw0rd!' } ] }
     ],
     databases: [
-      { scope: 'local', title: '本地数据库', subtitle: 'PostgreSQL 17 · pgAdmin 4 图形界面', action: 'pgadmin', actionLabel: '打开 pgAdmin 4',
+      { scope: 'local', title: '本地数据库', subtitle: 'PostgreSQL 17 · pgAdmin 4 图形界面',
         fields: [ { label: '主机', value: localDbCfg.host }, { label: '端口', value: String(localDbCfg.port) }, { label: '数据库', value: localDbCfg.database }, { label: '用户名', value: localDbCfg.user }, { label: '密码', value: localDbCfg.password } ] },
-      { scope: 'cloud', title: '云端数据库', subtitle: 'Supabase PostgreSQL 17 · Session Pooler', href: shortcuts.supabaseEditor, hrefLabel: '打开 Supabase 数据表 ↗',
+      { scope: 'cloud', title: '云端数据库', subtitle: 'Supabase PostgreSQL 17 · Session Pooler',
         fields: [ { label: '主机', value: cloudDbCfg.host || '—' }, { label: '端口', value: String(cloudDbCfg.port || 5432) }, { label: '数据库', value: cloudDbCfg.database || 'postgres' }, { label: '用户名', value: cloudDbCfg.user || '—' }, { label: '密码', value: cloudDbCfg.password || '—' } ] }
     ]
   };
@@ -186,46 +188,46 @@ function dirStats(dir) {
 
 const history = new Map();
 const defs = [
-  { id: 'local-web', scope: 'local', name: '本地前端', desc: 'Vite Dev Server · localhost:5173', links: [ { label: '本地网页 ↗', href: shortcuts.localWeb }, { label: 'VS Code 前端源码', action: 'vscode-frontend' } ], run: async () => {
+  { id: 'local-web', scope: 'local', name: '本地前端', desc: 'Vite Dev Server · localhost:5173', run: async () => {
     const r = await fetchProbe('http://127.0.0.1:5173/');
     if (r.error) return { ok: false, latencyMs: r.latencyMs, httpStatus: 0, detail: '连接被拒绝或超时' };
     const ok = r.status === 200 && /<html/i.test(r.text);
     return { ok, latencyMs: r.latencyMs, httpStatus: r.status, detail: ok ? 'HTTP 200 · 页面可访问' : 'HTTP ' + r.status + ' · 页面异常' };
   } },
-  { id: 'local-api', scope: 'local', name: '本地后端', desc: 'Spring Boot · 本地 PostgreSQL · 本地存储', links: [ { label: '在 VS Code 打开后端', action: 'vscode-backend' } ], run: async () => {
+  { id: 'local-api', scope: 'local', name: '本地后端', desc: 'Spring Boot · 本地 PostgreSQL · 本地存储', run: async () => {
     const r = await fetchProbe('http://127.0.0.1:8080/actuator/health');
     if (r.error) return { ok: false, latencyMs: r.latencyMs, httpStatus: 0, detail: '连接被拒绝或超时' };
     let up = false; try { up = JSON.parse(r.text).status === 'UP'; } catch {}
     return { ok: r.status === 200 && up, latencyMs: r.latencyMs, httpStatus: r.status, detail: r.status === 200 && up ? 'Spring Boot UP' : 'HTTP ' + r.status + ' · 服务异常' };
   } },
-  { id: 'local-db', scope: 'local', name: '本地数据库', desc: 'PostgreSQL 17 · qrshare', links: [ { label: '打开 pgAdmin 4', action: 'pgadmin' } ], run: async () => {
+  { id: 'local-db', scope: 'local', name: '本地数据库', desc: 'PostgreSQL 17 · qrshare', run: async () => {
     const r = await runPsql(localDbCfg);
     return { ok: r.ok, latencyMs: r.latencyMs, httpStatus: null, detail: r.ok ? r.detail : r.detail, counts: r.counts || null, unit: 'psql' };
   } },
-  { id: 'cloud-web', scope: 'cloud', name: '云端前端', desc: 'Vercel Hobby · qrshare-ori-mu.vercel.app', links: [ { label: '云端网页 ↗', href: cloud.frontend }, { label: 'Vercel 控制台 ↗', href: 'https://vercel.com/ori-mu/qrshare' } ], run: async () => {
+  { id: 'cloud-web', scope: 'cloud', name: '云端前端', desc: 'Vercel Hobby · qrshare-ori-mu.vercel.app', run: async () => {
     const r = await fetchProbe(cloud.frontend + '/');
     if (r.error) return { ok: false, latencyMs: r.latencyMs, httpStatus: 0, detail: '公网连接失败或超时' };
     const ok = r.status === 200 && /<html/i.test(r.text);
     return { ok, latencyMs: r.latencyMs, httpStatus: r.status, detail: ok ? 'HTTP 200 · Vercel 边缘可达' : 'HTTP ' + r.status + ' · 页面异常' };
   } },
-  { id: 'cloud-api', scope: 'cloud', name: '云端后端', desc: 'Railway Trial · US East · Docker', links: [ { label: '云端网页 ↗', href: cloud.frontend }, { label: 'Railway 部署页 ↗', href: railwayUrl } ], run: async () => {
+  { id: 'cloud-api', scope: 'cloud', name: '云端后端', desc: 'Railway Trial · US East · Docker', run: async () => {
     const r = await fetchProbe(cloud.backend + '/actuator/health');
     if (r.error) return { ok: false, latencyMs: r.latencyMs, httpStatus: 0, detail: '公网连接失败或超时' };
     let up = false; try { up = JSON.parse(r.text).status === 'UP'; } catch {}
     return { ok: r.status === 200 && up, latencyMs: r.latencyMs, httpStatus: r.status, detail: r.status === 200 && up ? 'Spring Boot UP · Railway' : 'HTTP ' + r.status + ' · 服务异常' };
   } },
-  { id: 'cloud-proxy', scope: 'cloud', name: '公网 API 链路', desc: 'Vercel 同源重写 → Railway /api', links: [ { label: '云端网页 ↗', href: cloud.frontend }, { label: 'Railway 部署页 ↗', href: railwayUrl } ], run: async () => {
+  { id: 'cloud-proxy', scope: 'cloud', name: '公网 API 链路', desc: 'Vercel 同源重写 → Railway /api', run: async () => {
     const url = cloud.frontend + '/api/public/share/__monitor_probe__';
     const r = await fetchProbe(url, { timeoutMs: 12000 });
     if (r.error) return { ok: false, latencyMs: r.latencyMs, httpStatus: 0, detail: 'Vercel 代理连接失败或超时' };
     const ok = r.status === 404;
     return { ok, latencyMs: r.latencyMs, httpStatus: r.status, detail: ok ? '代理可达 · 404 为不存在 token 的预期响应' : 'HTTP ' + r.status + ' · 代理或后端异常' };
   } },
-  { id: 'cloud-db', scope: 'cloud', name: '云端数据库', desc: 'Supabase PostgreSQL 17 · 首尔 ap-northeast-2', links: [ { label: 'Supabase 数据表 ↗', href: supabaseEditorUrl }, { label: '云端网页 ↗', href: cloud.frontend } ], run: async () => {
+  { id: 'cloud-db', scope: 'cloud', name: '云端数据库', desc: 'Supabase PostgreSQL 17 · 首尔 ap-northeast-2', run: async () => {
     const r = await runPsql(cloudDbCfg);
     return { ok: r.ok, latencyMs: r.latencyMs, httpStatus: null, detail: r.detail, counts: r.counts || null, unit: 'psql' };
   } },
-  { id: 'cloud-storage', scope: 'cloud', name: '云端对象存储', desc: 'Supabase Storage · 公开桶 ' + cloud.bucket, links: [ { label: 'Supabase 存储桶 ↗', href: supabaseStorageUrl }, { label: '云端网页 ↗', href: cloud.frontend } ], run: async () => {
+  { id: 'cloud-storage', scope: 'cloud', name: '云端对象存储', desc: 'Supabase Storage · 公开桶 ' + cloud.bucket, run: async () => {
     const r = await listStorage();
     return { ok: r.ok, latencyMs: r.latencyMs, httpStatus: null, detail: r.detail, storage: r.storage || null, unit: 'REST' };
   } }
@@ -256,7 +258,6 @@ async function pollOnce() {
       if (h.length > 48) h.shift();
       return {
         id: d.id, scope: d.scope, name: d.name, desc: d.desc,
-        links: d.links || [],
         ok: r.ok, latencyMs: r.latencyMs, httpStatus: r.httpStatus ?? null,
         unit: r.unit || (r.httpStatus ? 'HTTP' : ''), detail: r.detail || '',
         history: h.slice()

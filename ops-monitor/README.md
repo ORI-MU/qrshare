@@ -42,11 +42,11 @@ node ops-monitor/server.mjs
 | 云端 | 云端数据库 | `psql` 经 Session Pooler 查询云端业务表计数 | `psql` 退出码 0 且 JSON 可解析 |
 | 云端 | 云端对象存储 | Supabase Storage REST `POST /storage/v1/object/list/qr-images` | HTTP 200 且返回对象数组 |
 
-每个服务卡片展示：状态点、正常/离线、HTTP 状态与延迟（数据库/存储展示耗时）、最近 48 次延迟折线、近 48 次可用率、说明与快捷入口。云端卡片直接打开已部署的云端网页、Railway 部署页、Supabase 数据表/存储桶；本地卡片可直接打开本地网页，或唤起 **VS Code**（项目/前端/后端）与 **pgAdmin 4**（本地数据库图形界面）。
+每个服务卡片展示：状态点、正常/离线、HTTP 状态与延迟（数据库/存储展示耗时）、最近 48 次延迟折线、近 48 次可用率与说明。卡片内不再重复放跳转链接，所有本地/云端跳转统一收在页面顶部「快捷入口」。
 
-## 快捷入口与账号面板（2026-12-26 新增）
+## 快捷入口与账号面板
 
-- **快捷入口**：本地与云端网页链接并排放在页面顶部「快捷入口」区域。本地组包含本地网页 `http://localhost:5173`、VS Code 项目、pgAdmin 4；云端组包含云端网页 `https://qrshare-ori-mu.vercel.app`、Railway 部署页、Supabase 数据表、对象存储桶 `qr-images`。
+- **快捷入口**：本地入口在左、云端类入口全部集中在右侧，共 8 个。本地组包含本地网页 `http://localhost:5173`、VS Code 项目、pgAdmin 4；云端组包含云端网页 `https://qrshare-ori-mu.vercel.app`、Vercel 控制台 `https://vercel.com/ori-mu/qrshare`、Railway 部署页、Supabase 数据表、Supabase 存储桶 `qr-images`。
 - **本地唤起**：VS Code 通过 `Code.exe <目录>` 打开；pgAdmin 4 通过 `pgAdmin 4/runtime/pgAdmin4.exe` 打开。默认路径可用 `VSCODE_PATH`、`PGADMIN_PATH` 覆盖；启动时会清掉从宿主继承的 `ELECTRON_RUN_AS_NODE`，否则 Electron 应用会把自己当 Node 运行并立即退出。
 - **账号与密码**：页面下方展示四张卡片——本地网页（管理员 `ORI / 114514`、演示群主 `owner_110941 / Passw0rd!`）、云端网页（管理员 `ORI / 114514`、演示群主 `owner_115267 / Passw0rd!`）、本地数据库（`127.0.0.1:5432 / qrshare / postgres / qrshare_dev`）、云端数据库（Session Pooler 主机、端口、库名、用户名、密码，来自本机 `deploy/.env.supabase`）。每行支持一键复制。
 
@@ -74,7 +74,7 @@ node ops-monitor/server.mjs
 }
 ```
 
-> 上述数字为 2026-12-25 20:18 实测快照，会随本地/云端业务数据变化。`metrics` 只包含聚合计数和文件大小；`services[].links` 为快捷入口；`credentials` 包含网页登录账号与数据库连接凭据（本机接口返回）；`shortcuts` 为公网/本机访问入口。响应中不包含 Supabase service_role 密钥或完整 JDBC URL。
+> 上述数字为历史实测快照，会随本地/云端业务数据变化。`metrics` 只包含聚合计数和文件大小；`shortcuts` 为本地与云端快捷入口（页面顶部渲染）；`credentials` 包含网页登录账号与数据库连接凭据（本机接口返回）；`services[]` 仅返回服务状态、探测结果、历史与说明，不携带跳转链接。响应中不包含 Supabase service_role 密钥或完整 JDBC URL。
 
 ## 配置（环境变量）
 
@@ -103,5 +103,5 @@ node ops-monitor/server.mjs
 - `curl http://127.0.0.1:9600/health` → `{"status":"ok","monitor":"ops-monitor",...}`
 - `curl http://127.0.0.1:9600/api/status` → 8 / 8 正常（本地 3/3、云端 5/5），本轮耗时约 1.1–1.8 秒
 - `_course_web_1231/monitor_ui_check2.mjs`（Edge headless，1560×1280 与 390×900 移动视口）：**14 / 14 通过，控制台 0 error**；截图 `monitor2-dark.png`、`monitor2-light.png`、`monitor2-mobile-light.png` 位于 `_course_web_1231/shots/`。
-- 检查：8 张服务卡加载、7 个快捷入口（本地网页/VS Code/pgAdmin 与云端网页/Railway/Supabase/对象存储）、本地与云端网页并排、云端后端跳云端网页 + Railway 部署页、本地后端/数据库按钮唤起 VS Code/pgAdmin、四张凭据卡含本地/云端网页账号和数据库账号密码、service_role 未下发、8 条 sparkline、复制按钮提示、明暗主题、移动端无横向溢出。
+- 检查：8 张服务卡加载、8 个快捷入口（左侧本地网页/VS Code/pgAdmin；右侧云端网页/Vercel 控制台/Railway 部署/Supabase 数据表/Supabase 存储桶）、本地与云端网页并排、服务卡片内跳转链接数为 0、凭据卡片无重复跳转、四张凭据卡含本地/云端网页账号和数据库账号密码、service_role 未下发、8 条 sparkline、复制按钮提示、明暗主题、移动端无横向溢出。
 - 实测本地唤起：`POST /api/open {"target":"vscode-project"}` 返回 200 并打开 VS Code 项目窗口；`{"target":"pgadmin"}` 返回 200 并打开 pgAdmin 4 窗口；跨站 Origin 返回 403，GET 返回 405。
