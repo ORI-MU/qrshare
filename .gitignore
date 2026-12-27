@@ -5,6 +5,7 @@ frontend/dist/
 *.log
 
 # local runtime data
+.run/
 backend/uploads/
 uploads/
 .env

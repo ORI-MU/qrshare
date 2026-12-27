@@ -92,6 +92,16 @@ F:/桌面/群码分享系统/
 │  ├─ nginx.conf               同源反向代理与 SPA 回退
 │  ├─ Dockerfile
 │  └─ package.json
+├─ launcher/                    本机启动台（127.0.0.1:9700，Edge 应用窗口）
+│  ├─ server.mjs               状态探测、日志读取、启动/重启/停止接口
+│  ├─ start-ui.mjs             后台拉起启动台服务并打开 Edge 应用窗口
+│  ├─ open-launcher.vbs        桌面快捷方式的隐藏启动入口
+│  ├─ public/index.html        终末地风双主题界面（服务矩阵/日志/账号/云端入口）
+│  ├─ icons/                   黄色切角「群」字 ICO/PNG 图标
+│  └─ README.md                使用、接口、排障说明
+├─ scripts/
+│  ├─ start-local.ps1          底层一键启动脚本（后端/前端/监控台）
+│  └─ stop-local.ps1           按 PID 文件安全停止三个应用服务
 ├─ deploy/
 │  ├─ docker-compose.yml       一键起本地全栈（含 PostgreSQL 容器）
 │  ├─ docker-compose.supabase.yml  云部署（Supabase + 后端 + 前端）
@@ -107,6 +117,15 @@ F:/桌面/群码分享系统/
 ```
 
 ## 6. 本地开发与运行
+
+### 6.0 启动台（日常启动推荐）
+
+双击桌面的 **「群码分享 · 启动台」** 快捷方式（黄色切角「群」字图标），打开本地启动台图形界面，点 **一键启动** 即可同时拉起后端、前端与运维监控台；无需记命令，也不会弹出黑框。PostgreSQL 17 是系统服务，常驻运行。
+
+- 就绪后点 **打开主站** 进入 `http://localhost:5173`；**重启全部** / **停止全部** 管理三个应用服务；**打开监控台** 查看本地与云端 8 项状态。
+- **关闭启动台** 只关窗口，不会停掉已启动的业务服务；下次双击快捷方式会直接复用已运行的启动台服务。
+- 界面延续终末地工业编辑风格：夜间/日间双主题、`LAUNCH` 斜线填充幽灵字、四张服务矩阵卡、四个日志页签、本地账号复制与云端入口。
+- 启动台源码位于 `launcher/`，底层脚本为 `scripts/start-local.ps1` / `scripts/stop-local.ps1`，详细说明见 [launcher/README.md](launcher/README.md)。若快捷方式不可用，也可手动执行 `node F:/桌面/群码分享系统/launcher/start-ui.mjs`。
 
 ### 6.1 准备数据库
 
@@ -219,6 +238,7 @@ npm run dev
 | `monitor_ui_check2.mjs` | 14 / 14 通过，控制台 0 error | 运维监控台真实浏览器：8 项服务、本地与云端网页并排快捷入口、VS Code/pgAdmin 唤起入口、云端部署页链接、四张账号密码卡、service_role 未下发、复制按钮、sparkline、明暗主题、移动端无横向溢出 |
 | `admin_crud_audit.py local` / `cloud` | 本地 50 / 50、云端 50 / 50 | 管理员鉴权 401/403、总览与五类列表一致、用户/群组/二维码/会话 CRUD、改密与降权撤销会话、禁止删自己、跨账号删除级联、图片上传清理、INVITE 保护、清理后数据集合与计数恢复 |
 | `admin_ui_check.mjs`（本地 / 公网） | 本地 11 / 11、公网 11 / 11，控制台 0 error | 真实浏览器管理员登录直达 /admin、6 统计卡、五类列表、新建对话框、日/夜间主题、普通用户被路由守卫拦下、无运行时异常 |
+| `launcher_ui_check.mjs` | 20 / 20 通过，控制台 0 error | 启动台真实浏览器：初始仅数据库常驻、双主题、一键启动 4/4 在线、四日志页签、账号复制、重启、停止、再次启动、移动端无横向溢出 |
 
 ## 9. Docker 一键运行（本地）
 
