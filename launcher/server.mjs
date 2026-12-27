@@ -10,6 +10,9 @@ const ROOT = path.resolve(HERE, '..');
 const RUN_DIR = path.join(ROOT, '.run');
 const LOG_DIR = path.join(RUN_DIR, 'logs');
 const PUBLIC_DIR = path.join(HERE, 'public');
+const MAIN_ASSETS = path.join(ROOT, 'frontend', 'src', 'assets');
+const SHARED_TOKENS = path.join(MAIN_ASSETS, 'tokens.css');
+const SHARED_FONTS = path.join(MAIN_ASSETS, 'fonts');
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.LAUNCHER_PORT || 9700);
 const START_SCRIPT = path.join(ROOT, 'scripts', 'start-local.ps1');
@@ -201,6 +204,20 @@ const server = http.createServer(async (req, res) => {
       const body = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'));
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(body); return;
+    }
+    if (req.method === 'GET' && pathname === '/shared/tokens.css') {
+      const css = fs.readFileSync(SHARED_TOKENS);
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(css); return;
+    }
+    if (req.method === 'GET' && pathname.startsWith('/shared/fonts/')) {
+      const name = decodeURIComponent(pathname.slice('/shared/fonts/'.length));
+      if (!/^[a-z0-9_]+\.woff2$/.test(name)) { sendJson(res, 404, { ok: false, message: 'not found' }); return; }
+      const fontPath = path.join(SHARED_FONTS, name);
+      if (!fs.existsSync(fontPath)) { sendJson(res, 404, { ok: false, message: 'not found' }); return; }
+      const font = fs.readFileSync(fontPath);
+      res.writeHead(200, { 'Content-Type': 'font/woff2', 'Cache-Control': 'public, max-age=3600' });
+      res.end(font); return;
     }
     if (req.method === 'GET' && pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
     if (req.method === 'GET' && pathname === '/health') { sendJson(res, 200, { ok: true, service: 'qrshare-launcher', port: PORT }); return; }

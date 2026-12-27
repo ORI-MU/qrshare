@@ -126,6 +126,7 @@ F:/桌面/群码分享系统/
 - **关闭启动台** 只关窗口，不会停掉已启动的业务服务；下次双击快捷方式会直接复用已运行的启动台服务。
 - 界面延续终末地工业编辑风格：夜间/日间双主题、`LAUNCH` 斜线填充幽灵字、四张服务矩阵卡、四个日志页签、本地账号复制与云端入口。
 - 启动台源码位于 `launcher/`，底层脚本为 `scripts/start-local.ps1` / `scripts/stop-local.ps1`，详细说明见 [launcher/README.md](launcher/README.md)。若快捷方式不可用，也可手动执行 `node F:/桌面/群码分享系统/launcher/start-ui.mjs`。
+- 启动台与主站共用设计系统：启动台服务端只读提供 `/shared/tokens.css` 与 `/shared/fonts/*`，真源即 `frontend/src/assets/tokens.css`；改主题色、字体或间距只需改这一份文件。布局为流式 `clamp()`，在 1480×980 / 1920×1080 / 2560×1350 下整页适配当前窗口，最大化不会缩成一小块。
 
 ### 6.1 准备数据库
 
