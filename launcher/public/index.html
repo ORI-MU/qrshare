@@ -102,10 +102,10 @@ h1 .br{font-family:var(--f-sans); font-weight:300; font-size:.94em; color:var(--
 .status-head .live i{width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 7px var(--green);}
 .status-main{display:flex; align-items:center; gap:clamp(16px,1.2vw,24px); margin:clamp(8px,1.1vh,14px) 0 6px; position:relative; z-index:1;}
 .dial{width:clamp(82px,5.2vw,118px); height:clamp(82px,5.2vw,118px); position:relative; flex:0 0 auto;}
-.dial svg{width:100%; height:100%; display:block; transform:rotate(-90deg);}
+.dial svg{width:100%; height:100%; display:block; transform:rotate(-48.62deg);}
 .dial .ring{fill:none; stroke:var(--line); stroke-width:5;}
 .dial .arc{fill:none; stroke:var(--signal); stroke-width:5; stroke-linecap:butt; transition:stroke-dashoffset .5s ease, stroke .3s ease;}
-.dial .num{position:absolute; inset:0; display:flex; align-items:baseline; justify-content:center; gap:2px; font-family:var(--f-wide); line-height:1;}
+.dial .num{position:absolute; left:50%; top:-3px; transform:translateX(-50%); display:flex; align-items:baseline; gap:2px; padding:0 4px; background:var(--surface); font-family:var(--f-wide); line-height:1; white-space:nowrap;}
 .dial .num b{font-size:clamp(30px,1.75vw,40px); font-weight:700; color:var(--ink);}
 .dial .num span{font-size:clamp(12px,.72vw,15px); color:var(--ink-4); font-family:var(--f-tech);}
 .status-title{font-family:var(--f-sans); font-size:clamp(25px,1.55vw,35px); font-weight:700; letter-spacing:.02em; line-height:1.2; color:var(--ink);}
@@ -303,7 +303,7 @@ body.is-busy .svc-card{opacity:.92;}
         <div class="status-head"><span>SYS // RUNTIME STATUS</span><span class="live"><i></i>LIVE</span></div>
         <div class="status-main">
           <div class="dial">
-            <svg viewBox="0 0 88 88"><circle class="ring" cx="44" cy="44" r="36"></circle><circle id="dialArc" class="arc" cx="44" cy="44" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2"></circle></svg>
+            <svg viewBox="0 0 88 88" aria-hidden="true"><circle class="ring" cx="44" cy="44" r="36" stroke-dasharray="174.2 52"></circle><circle id="dialArc" class="arc" cx="44" cy="44" r="36" stroke-dasharray="174.2 226.2" stroke-dashoffset="174.2"></circle></svg>
             <div class="num"><b id="upCount">0</b><span>/4</span></div>
           </div>
           <div>
@@ -409,6 +409,7 @@ body.is-busy .svc-card{opacity:.92;}
   var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var state = null, actionLock = false, logTab = 'launcher', prevBusy = false, logSignature = '';
   var C = 2 * Math.PI * 36;
+  var DIAL_VISIBLE = 174.2; // 360° 圆周长减去顶部 52 的缺口，数字嵌在缺口里
   var themeKey = 'launcher_theme';
   function applyTheme(t){
     document.documentElement.dataset.theme = t;
@@ -496,7 +497,7 @@ body.is-busy .svc-card{opacity:.92;}
     $('#statusSub').textContent = subs[s.overall] || '';
     $('#heroDesc').textContent = descs[s.overall] || descs.stopped;
     $('#upCount').textContent = String(s.upCount);
-    $('#dialArc').style.strokeDashoffset = String(C * (1 - s.upCount / s.total));
+    $('#dialArc').style.strokeDashoffset = String(DIAL_VISIBLE * (1 - s.upCount / s.total));
     $('#dialArc').style.stroke = s.overall === 'working' ? 'var(--amber)' : (s.coreReady ? 'var(--green)' : 'var(--yellow)');
 
     function setMeta(id, sv, labelOn, labelOff){
